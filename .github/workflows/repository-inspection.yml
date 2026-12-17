@@ -1,0 +1,56 @@
+name: Repository inspection
+
+on:
+  workflow_dispatch:
+    inputs:
+      inspection_scope:
+        description: What to inspect
+        required: true
+        type: choice
+        options:
+          - project-structure
+          - documentation
+          - both
+        default: both
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create inspection report
+        shell: bash
+        run: |
+          mkdir -p inspection-report
+          {
+            echo "# Repository inspection report"
+            echo
+            echo "- Repository: $GITHUB_REPOSITORY"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Scope: ${{ inputs.inspection_scope }}"
+            echo
+            echo "## File tree"
+            find . -type f -not -path './.git/*' | sort
+            if [[ "${{ inputs.inspection_scope }}" == "documentation" || "${{ inputs.inspection_scope }}" == "both" ]]; then
+              echo
+              echo "## Markdown files and line counts"
+              find . -type f -name '*.md' -not -path './.git/*' -print0 | while IFS= read -r -d '' file; do
+                printf '%s: ' "$file"
+                wc -l < "$file"
+              done
+            fi
+          } > inspection-report/report.md
+          cat inspection-report/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: repository-inspection-report
+          path: inspection-report/report.md
+          if-no-files-found: error
+          retention-days: 7
