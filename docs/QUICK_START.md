@@ -6,16 +6,11 @@ Junior AI Dev is a free-first toolkit for organizing and inspecting software pro
 - Python 3.8 or newer
 - No third-party Python packages
 
-## Inspect a project
+## Inspect a project locally
 From the repository root:
 
 ```bash
 python scripts/inspect_project.py ../YOUR_PROJECT
-```
-
-Save the JSON report:
-
-```bash
 python scripts/inspect_project.py ../YOUR_PROJECT --output inspection.json
 ```
 
@@ -28,10 +23,7 @@ Create a Markdown task file using `docs/TASK_TEMPLATE.md`, fill in all required 
 python scripts/validate_task.py task.md
 ```
 
-Exit codes:
-- `0`: request looks complete
-- `1`: required information is missing
-- `2`: the file could not be read
+Exit codes: `0` request looks complete, `1` required information is missing, `2` file could not be read.
 
 ## Tests
 
@@ -59,24 +51,25 @@ In a local clone, after ensuring the repository has no uncommitted changes:
 python scripts/prepare_change_branch.py ../YOUR_PROJECT "Describe the task"
 ```
 
-The helper refuses a dirty working tree, a non-Git directory, or an existing branch name. It creates a local branch such as `junior/add-login-screen`. It does not edit files, push, merge, or deploy. This is a preparatory step; code changes and review are separate.
+The helper refuses a dirty working tree, a non-Git directory, or an existing branch name. It creates a local branch such as `junior/add-login-screen`. It does not edit files, push, merge, or deploy.
 
-## Select a registered project
+## Project registry and unified CLI
 
-The verified repository list is stored in `config/projects.json`. Resolve a project ID:
+Registered projects are managed in `config/projects.json`. Use these commands:
 
 ```bash
-python scripts/select_project.py mlbb
-python scripts/select_project.py poodineh-school
+python scripts/junior.py projects                 # list project IDs and repo metadata
+python scripts/junior.py validate-registry        # check registry structure and entries
+python scripts/junior.py show mlbb                # print metadata for one project
+python scripts/junior.py show poodineh-school
+python scripts/junior.py inspect mlbb             # read-only remote repository overview
 ```
 
-This lookup confirms the registry entry only; it does not fetch files from the target repository. Private-repository automation requires an authorized GitHub connection or separately configured credentials. Never paste access tokens into task issues or chat.
+`show` and `select_project.py` resolve registry metadata only; they do not fetch repository files. `inspect` calls the remote inspection helper and requires GitHub CLI (`gh`) installed and authenticated.
 
 ## Inspect a GitHub repository remotely (read-only)
 
-Install and sign in to GitHub CLI (`gh`) on your computer or Codespace, using its normal browser-based authentication. Do not paste access tokens into ChatGPT, task issues, or source files.
-
-Then run:
+Sign in to GitHub CLI using its normal browser-based authentication. Do not paste access tokens into ChatGPT, task issues, or source files.
 
 ```bash
 gh auth status
@@ -86,19 +79,11 @@ python scripts/inspect_remote_repo.py masih23kk-max/POODINEH_SCHOOL
 
 The report includes repository visibility, default branch, description, file count, top-level paths, and file-extension counts. It only reads GitHub metadata and the repository tree; it does not download file contents, modify code, push, or deploy. Access to private repositories depends on the signed-in GitHub account's permissions. GitHub may truncate very large recursive tree responses; the report exposes this in `tree_truncated`.
 
-## One command entry point
-
-List projects:
+## Select a registered project directly
 
 ```bash
-python scripts/junior.py projects
+python scripts/select_project.py mlbb
+python scripts/select_project.py poodineh-school
 ```
 
-Inspect a registered project by its ID:
-
-```bash
-python scripts/junior.py inspect mlbb
-python scripts/junior.py inspect poodineh-school
-```
-
-This combines registry selection with the read-only remote overview. It requires GitHub CLI to be installed and authenticated for repository access.
+This lookup confirms the registry entry only; it does not fetch files from the target repository. Never paste access tokens into task issues or chat.
