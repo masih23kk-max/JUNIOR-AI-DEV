@@ -71,3 +71,17 @@ python scripts/select_project.py poodineh-school
 ```
 
 This lookup confirms the registry entry only; it does not fetch files from the target repository. Private-repository automation requires an authorized GitHub connection or separately configured credentials. Never paste access tokens into task issues or chat.
+
+## Inspect a GitHub repository remotely (read-only)
+
+Install and sign in to GitHub CLI (`gh`) on your computer or Codespace, using its normal browser-based authentication. Do not paste access tokens into ChatGPT, task issues, or source files.
+
+Then run:
+
+```bash
+gh auth status
+python scripts/inspect_remote_repo.py masih23kk-max/MLBB
+python scripts/inspect_remote_repo.py masih23kk-max/POODINEH_SCHOOL
+```
+
+The report includes repository visibility, default branch, description, file count, top-level paths, and file-extension counts. It only reads GitHub metadata and the repository tree; it does not download file contents, modify code, push, or deploy. Access to private repositories depends on the signed-in GitHub account's permissions. GitHub may truncate very large recursive tree responses; the report exposes this in `tree_truncated`.
