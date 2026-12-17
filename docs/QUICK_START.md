@@ -40,3 +40,13 @@ python -m unittest discover -s tests -v
 ```
 
 GitHub Actions runs documentation checks and unit tests on pushes and pull requests to `main`.
+
+## Submit a task from GitHub Issues
+
+1. Open the repository's Issues tab and choose **Junior task intake**.
+2. Fill the fields, including at least one acceptance criterion.
+3. Submit the issue. The `junior-task` label starts the intake workflow.
+4. Open Actions and select the completed **Junior task intake** run.
+5. Download the `junior-task-intake-report` artifact (available for 7 days).
+
+This automation validates the task request and creates a read-only repository inspection report. It does **not** autonomously modify source code or deploy anything.
