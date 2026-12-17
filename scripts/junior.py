@@ -16,6 +16,8 @@ def main() -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("projects", help="List registered projects")
     sub.add_parser("validate-registry", help="Validate project registry metadata")
+    show = sub.add_parser("show", help="Show registered metadata for one project")
+    show.add_argument("project_id")
     inspect = sub.add_parser("inspect", help="Read-only overview of a registered GitHub repository")
     inspect.add_argument("project_id")
     args = parser.parse_args()
@@ -36,6 +38,11 @@ def main() -> int:
     except (ValueError, OSError, json.JSONDecodeError) as exc:
         print("ERROR: " + str(exc), file=sys.stderr)
         return 1
+    if args.command == "show":
+        print(json.dumps(project, ensure_ascii=False, indent=2))
+        print("Registry metadata only; this command does not access repository files.")
+        return 0
+
     tool = ROOT / "scripts" / "inspect_remote_repo.py"
     result = subprocess.run([sys.executable, str(tool), project["repository"]], stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
     if result.stdout:
