@@ -102,3 +102,13 @@ python scripts/junior.py inspect poodineh-school
 ```
 
 This combines registry selection with the read-only remote overview. It requires GitHub CLI to be installed and authenticated for repository access.
+
+## Apply a reviewed patch locally
+
+Save a proposed unified diff as a `change.patch` file outside the target project's working tree. Make sure the target clone is clean, then run:
+
+```bash
+python scripts/apply_patch_local.py ../YOUR_PROJECT ../change.patch "Describe the task"
+```
+
+The helper checks the patch format and paths (including blocking absolute paths and parent-directory traversal), verifies that Git can apply it, creates a fresh `junior/<task-slug>` branch, applies the patch, and runs `git diff --check`. Inspect the result with `git diff`. It does not push, merge, or deploy. This helper expects a unified text diff and does not support binary patches.
