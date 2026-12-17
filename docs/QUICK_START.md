@@ -85,3 +85,20 @@ python scripts/inspect_remote_repo.py masih23kk-max/POODINEH_SCHOOL
 ```
 
 The report includes repository visibility, default branch, description, file count, top-level paths, and file-extension counts. It only reads GitHub metadata and the repository tree; it does not download file contents, modify code, push, or deploy. Access to private repositories depends on the signed-in GitHub account's permissions. GitHub may truncate very large recursive tree responses; the report exposes this in `tree_truncated`.
+
+## One command entry point
+
+List projects:
+
+```bash
+python scripts/junior.py projects
+```
+
+Inspect a registered project by its ID:
+
+```bash
+python scripts/junior.py inspect mlbb
+python scripts/junior.py inspect poodineh-school
+```
+
+This combines registry selection with the read-only remote overview. It requires GitHub CLI to be installed and authenticated for repository access.
