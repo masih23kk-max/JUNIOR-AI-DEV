@@ -15,29 +15,29 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("projects", help="List registered projects")
+    sub.add_parser("validate-registry", help="Validate project registry metadata")
     inspect = sub.add_parser("inspect", help="Read-only overview of a registered GitHub repository")
     inspect.add_argument("project_id")
     args = parser.parse_args()
 
     if args.command == "projects":
         registry = json.loads((ROOT / "config" / "projects.json").read_text(encoding="utf-8"))
+        print("ID\tREPOSITORY\tVISIBILITY\tDEFAULT BRANCH")
         for project in registry.get("projects", []):
-            print("{}\t{}".format(project["id"], project["repository"]))
+            print("{}\t{}\t{}\t{}".format(project["id"], project["repository"], project.get("visibility", "unknown"), project.get("default_branch", "unknown")))
         return 0
+
+    if args.command == "validate-registry":
+        tool = ROOT / "scripts" / "validate_registry.py"
+        return subprocess.run([sys.executable, str(tool)], check=False).returncode
 
     try:
         project = resolve_project(args.project_id)
     except (ValueError, OSError, json.JSONDecodeError) as exc:
         print("ERROR: " + str(exc), file=sys.stderr)
         return 1
-
     tool = ROOT / "scripts" / "inspect_remote_repo.py"
-    result = subprocess.run(
-        [sys.executable, str(tool), project["repository"]],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-    )
+    result = subprocess.run([sys.executable, str(tool), project["repository"]], stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
     if result.stdout:
         print(result.stdout, end="")
     if result.stderr:
