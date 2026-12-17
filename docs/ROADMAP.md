@@ -8,20 +8,22 @@
 - [x] Establish task templates
 
 ## Phase 2 — Practical project helper
-- [x] Repository inspection checklist (covered by the assistant guide and workflow)
-- [x] Issue/task template for feature requests and bug reports
-- [ ] Change summary and verification report template
+- [x] Repository inspection checklist (`docs/PROJECT_INSPECTION_CHECKLIST.md`)
+- [x] Issue/task templates for feature requests and bug reports
+- [x] Change summary and verification report template (`docs/CHANGE_REPORT_TEMPLATE.md`)
 - [x] Use connected GitHub access for scoped file edits when authorized
+- [x] Task request intake brief (`docs/REQUEST_INTAKE.md`)
 
 ## Phase 3 — Free automation exploration
 - [x] Evaluate GitHub Actions free allowance and constraints
 - [x] Evaluate self-hosted n8n options that fit the user's Windows 7 / iPhone constraints
-- [ ] Design optional workflows: issue intake, CI checks, test summaries
+- [x] Add deterministic documentation CI check (GitHub Actions)
+- [ ] Design optional workflows: issue intake, project tests, test summaries
 - [x] Avoid paid API dependencies by default
 
 ## Phase 4 — Reliable multi-project workflow
 - [ ] Project-specific instructions and stacks
-- [ ] Regression checks and risk notes
+- [ ] Regression checks and risk notes per project
 - [x] Document secrets and permissions handling
 - [ ] Measure which tasks can be automated reliably
 
