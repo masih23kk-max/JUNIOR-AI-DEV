@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "description": "Known project repositories accessible to the connected GitHub account. Registry listing does not grant automation credentials.",
+  "projects": [
+    {"id": "mlbb", "repository": "masih23kk-max/MLBB", "visibility": "public", "default_branch": "main"},
+    {"id": "poodineh-school", "repository": "masih23kk-max/POODINEH_SCHOOL", "visibility": "private", "default_branch": "main"},
+    {"id": "case-001-remake", "repository": "masih23kk-max/CASE-001-REMAKE", "visibility": "public", "default_branch": "main"},
+    {"id": "telegram-userbot-panel", "repository": "masih23kk-max/TELEGRAM_USERBOT_PANEL", "visibility": "private", "default_branch": "main"},
+    {"id": "cas-001", "repository": "masih23kk-max/CAS-001", "visibility": "public", "default_branch": "main"},
+    {"id": "tropical-fruit-platform", "repository": "masih23kk-max/tropical-fruit-platform", "visibility": "public", "default_branch": "main"}
+  ]
+}
