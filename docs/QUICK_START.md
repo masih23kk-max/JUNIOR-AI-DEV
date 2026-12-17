@@ -58,7 +58,7 @@ The helper refuses a dirty working tree, a non-Git directory, or an existing bra
 Registered projects are managed in `config/projects.json`. Use these commands:
 
 ```bash
-python scripts/junior.py projects                 # list project IDs and repo metadata
+python scripts/junior.py doctor                  # run docs, registry, and test checks\npython scripts/junior.py projects                 # list project IDs and repo metadata
 python scripts/junior.py validate-registry        # check registry structure and entries
 python scripts/junior.py show mlbb                # print metadata for one project
 python scripts/junior.py show poodineh-school
