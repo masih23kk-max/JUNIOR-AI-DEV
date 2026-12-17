@@ -1,7 +1,9 @@
+import io
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import patch, call
+from contextlib import redirect_stdout
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import junior
@@ -26,6 +28,23 @@ class JuniorDoctorTests(unittest.TestCase):
                            type("Result", (), {"returncode": 0})()]
         with patch("sys.argv", ["junior.py", "doctor"]):
             self.assertEqual(junior.main(), 1)
+
+
+class JuniorRegistryCommandTests(unittest.TestCase):
+    def test_projects_lists_registry_entries(self):
+        output = io.StringIO()
+        with patch("sys.argv", ["junior.py", "projects"]), redirect_stdout(output):
+            self.assertEqual(junior.main(), 0)
+        self.assertIn("mlbb\tmasih23kk-max/MLBB", output.getvalue())
+        self.assertIn("poodineh-school\tmasih23kk-max/POODINEH_SCHOOL", output.getvalue())
+
+    def test_show_outputs_metadata_without_remote_inspection(self):
+        output = io.StringIO()
+        with patch("sys.argv", ["junior.py", "show", "mlbb"]), redirect_stdout(output), patch("junior.subprocess.run") as run:
+            self.assertEqual(junior.main(), 0)
+        self.assertIn('"id": "mlbb"', output.getvalue())
+        self.assertIn("Registry metadata only", output.getvalue())
+        run.assert_not_called()
 
 
 if __name__ == "__main__":
