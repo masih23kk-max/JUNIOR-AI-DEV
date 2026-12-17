@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Single entry point for Junior AI Dev's lightweight project utilities."""
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from select_project import resolve_project
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("projects", help="List registered projects")
+    inspect = sub.add_parser("inspect", help="Read-only overview of a registered GitHub repository")
+    inspect.add_argument("project_id")
+    args = parser.parse_args()
+
+    if args.command == "projects":
+        registry = json.loads((ROOT / "config" / "projects.json").read_text(encoding="utf-8"))
+        for project in registry.get("projects", []):
+            print("{}\t{}".format(project["id"], project["repository"]))
+        return 0
+
+    try:
+        project = resolve_project(args.project_id)
+    except (ValueError, OSError, json.JSONDecodeError) as exc:
+        print("ERROR: " + str(exc), file=sys.stderr)
+        return 1
+
+    tool = ROOT / "scripts" / "inspect_remote_repo.py"
+    result = subprocess.run(
+        [sys.executable, str(tool), project["repository"]],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
+    )
+    if result.stdout:
+        print(result.stdout, end="")
+    if result.stderr:
+        print(result.stderr, end="", file=sys.stderr)
+    return result.returncode
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
