@@ -31,14 +31,14 @@ def main() -> int:
         ]
         failed = []
         for label, command in checks:
-            print("\\n== {} ==".format(label))
+            print("\n== {} ==".format(label))
             result = subprocess.run(command, check=False)
             if result.returncode:
                 failed.append(label)
         if failed:
-            print("\\nDoctor found failures: " + ", ".join(failed), file=sys.stderr)
+            print("\nDoctor found failures: " + ", ".join(failed), file=sys.stderr)
             return 1
-        print("\\nDoctor checks passed ({} checks).".format(len(checks)))
+        print("\nDoctor checks passed ({} checks).".format(len(checks)))
         return 0
 
     if args.command == "projects":
