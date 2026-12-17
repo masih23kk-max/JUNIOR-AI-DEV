@@ -1,0 +1,46 @@
+name: Junior task intake
+
+on:
+  issues:
+    types: [opened, labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  intake:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.issue.labels.*.name, 'junior-task')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Prepare request and validate
+        if: github.event_name == 'issues'
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          title = os.environ.get("ISSUE_TITLE", "")
+          body = os.environ.get("ISSUE_BODY", "")
+          Path("task-request.md").write_text(
+              f"# {title}\n\n{body}\n", encoding="utf-8"
+          )
+          PY
+          python scripts/validate_task.py task-request.md
+      - name: Inspect repository
+        run: python scripts/inspect_project.py . --output inspection-report.json
+      - name: Upload intake report
+        uses: actions/upload-artifact@v4
+        with:
+          name: junior-task-intake-report
+          path: inspection-report.json
+          retention-days: 7
