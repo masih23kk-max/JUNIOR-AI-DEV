@@ -60,3 +60,14 @@ python scripts/prepare_change_branch.py ../YOUR_PROJECT "Describe the task"
 ```
 
 The helper refuses a dirty working tree, a non-Git directory, or an existing branch name. It creates a local branch such as `junior/add-login-screen`. It does not edit files, push, merge, or deploy. This is a preparatory step; code changes and review are separate.
+
+## Select a registered project
+
+The verified repository list is stored in `config/projects.json`. Resolve a project ID:
+
+```bash
+python scripts/select_project.py mlbb
+python scripts/select_project.py poodineh-school
+```
+
+This lookup confirms the registry entry only; it does not fetch files from the target repository. Private-repository automation requires an authorized GitHub connection or separately configured credentials. Never paste access tokens into task issues or chat.
