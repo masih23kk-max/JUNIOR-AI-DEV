@@ -50,3 +50,13 @@ GitHub Actions runs documentation checks and unit tests on pushes and pull reque
 5. Download the `junior-task-intake-report` artifact (available for 7 days).
 
 This automation validates the task request and creates a read-only repository inspection report. It does **not** autonomously modify source code or deploy anything.
+
+## Prepare a safe local change branch
+
+In a local clone, after ensuring the repository has no uncommitted changes:
+
+```bash
+python scripts/prepare_change_branch.py ../YOUR_PROJECT "Describe the task"
+```
+
+The helper refuses a dirty working tree, a non-Git directory, or an existing branch name. It creates a local branch such as `junior/add-login-screen`. It does not edit files, push, merge, or deploy. This is a preparatory step; code changes and review are separate.
