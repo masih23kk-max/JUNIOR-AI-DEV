@@ -13,6 +13,12 @@ JUNIOR AI Dev is designed to help its owner inspect GitHub repositories, plan wo
 - **Mobile-friendly:** workflows should be manageable from an iPhone, with GitHub as the shared workspace.
 - **Test and verify:** run available checks where possible and report what could and could not be tested.
 
+## Current tools
+
+- **Project Inspector:** read-only structure scan, stack hints, and JSON report. See [Quick Start](docs/QUICK_START.md).
+- **Task Validator:** checks that task requests include essential details and acceptance criteria.
+- **Automated tests:** Python standard-library unit tests are run in GitHub Actions.
+
 ## Initial scope
 
 1. Project registry and onboarding notes.
@@ -22,7 +28,7 @@ JUNIOR AI Dev is designed to help its owner inspect GitHub repositories, plan wo
 
 ## Status
 
-Scaffold started. See [Roadmap](docs/ROADMAP.md) and [Project Registry](docs/PROJECTS.md).
+Scaffold and first helper tools implemented. See [Roadmap](docs/ROADMAP.md), [Project Registry](docs/PROJECTS.md), and [Quick Start](docs/QUICK_START.md).
 
 ## License
 
