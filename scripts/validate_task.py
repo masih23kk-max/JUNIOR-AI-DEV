@@ -24,7 +24,15 @@ def validate(text: str) -> list[str]:
         # treat the next field as the value of an empty field.
         pattern = rf"(?im)^[ \t]*-[ \t]*\*\*{re.escape(field)}:\*\*[ \t]*(.*?)[ \t]*$"
         match = re.search(pattern, text)
-        if not match or not match.group(1).strip():
+        has_value = bool(match and match.group(1).strip())
+        if field == "Acceptance criteria" and match and not has_value:
+            # This template stores criteria as non-empty checkboxes on following lines.
+            section = text[match.end():]
+            next_field = re.search(r"(?m)^[ \\t]*-[ \\t]*\\*\\*", section)
+            if next_field:
+                section = section[:next_field.start()]
+            has_value = bool(re.search(r"(?m)^[ \\t]+-[ \\t]*\\[[ xX]\\][ \\t]*\\S", section))
+        if not has_value:
             missing.append(field)
     if not re.search(r"(?m)^[ \t]*-[ \t]*\[[ \t]*\][ \t]*\S", text):
         missing.append("At least one acceptance-criteria checkbox")
