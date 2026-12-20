@@ -135,5 +135,18 @@ class WebApiHelperTests(unittest.TestCase):
         self.assertEqual(len(selected), len(set(selected)))
 
 
+    def test_builtin_project_profiles_include_verified_stack_and_known_risks(self):
+        mlbb = app.load_project_profile("masih23kk-max/MLBB")
+        poodineh = app.load_project_profile("masih23kk-max/POODINEH_SCHOOL")
+        tropical = app.load_project_profile("masih23kk-max/tropical-fruit-platform")
+        for profile in (mlbb, poodineh, tropical):
+            self.assertTrue(profile["verified_stack"])
+            self.assertTrue(profile["known_risks"])
+            self.assertTrue(profile["test_commands"])
+        self.assertIn("one explicitly configured private group", mlbb["current_status"])
+        self.assertIn("Timed", poodineh["current_status"])
+        self.assertIn("do not create accounts", tropical["current_status"])
+
+
 if __name__ == "__main__":
     unittest.main()

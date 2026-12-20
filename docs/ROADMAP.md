@@ -23,8 +23,9 @@
 
 ## Phase 4 — Reliable multi-project workflow
 - [x] Apply owner-maintained project guardrails automatically in chat and AI edit requests
-- [ ] Verify and document technology stacks per project
-- [ ] Regression checks and risk notes per project
+- [x] Verify and document technology stacks for MLBB, POODINEH_SCHOOL, and Tropical Fruit Platform
+- [x] Record known project-specific regression risks and verification commands
+- [ ] Add automated cross-project regression execution and consolidated reports
 - [x] Document secrets and permissions handling
 - [ ] Measure which tasks can be automated reliably
 

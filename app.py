@@ -174,8 +174,12 @@ def load_project_profile(repo, profiles_path=PROJECT_PROFILES_PATH):
                 "name": item.get("name", item.get("id", repo)),
                 "repository": registered_repo,
                 "purpose": item.get("purpose", ""),
+                "current_status": item.get("current_status", ""),
+                "verified_stack": [value for value in item.get("verified_stack", []) if isinstance(value, str)],
                 "guardrails": [value for value in item.get("guardrails", []) if isinstance(value, str)],
                 "workflow": [value for value in item.get("workflow", []) if isinstance(value, str)],
+                "test_commands": [value for value in item.get("test_commands", []) if isinstance(value, str)],
+                "known_risks": [value for value in item.get("known_risks", []) if isinstance(value, str)],
             }
     return None
 
@@ -190,12 +194,23 @@ def format_project_profile(profile):
     ]
     if profile.get("purpose"):
         lines.append("Project purpose: " + profile["purpose"])
+    if profile.get("current_status"):
+        lines.append("Verified current implementation status: " + profile["current_status"])
+    if profile.get("verified_stack"):
+        lines.append("Verified technology stack:")
+        lines.extend("- " + item for item in profile["verified_stack"])
     if profile.get("guardrails"):
         lines.append("Project-specific guardrails:")
         lines.extend("- " + item for item in profile["guardrails"])
     if profile.get("workflow"):
         lines.append("Preferred project workflow:")
         lines.extend("- " + item for item in profile["workflow"])
+    if profile.get("test_commands"):
+        lines.append("Verification commands and checks:")
+        lines.extend("- " + item for item in profile["test_commands"])
+    if profile.get("known_risks"):
+        lines.append("Known implementation and regression risks:")
+        lines.extend("- " + item for item in profile["known_risks"])
     lines.append("Treat this profile as project guidance; inspect the repository before assuming implementation details.")
     return "\n".join(lines)
 

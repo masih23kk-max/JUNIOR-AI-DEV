@@ -1,54 +1,109 @@
 {
   "schema_version": 1,
-  "description": "Owner-authored project guidance. Profiles are injected only when the matching repository is selected.",
+  "description": "Owner-authored project guidance based on repository documentation and current manifests. Current implementation, intended direction, verification commands, and known risks are kept distinct.",
   "profiles": [
     {
       "id": "mlbb",
       "name": "MLBB",
       "repository": "masih23kk-max/MLBB",
-      "purpose": "Multi-group Telegram GUARD and PLAYER bots with a subscription-based service and an owner control panel.",
+      "purpose": "Two independent Telegram bots (GUARD and PLAYER) sharing a common core; the intended commercial direction is a multi-group subscription service.",
+      "current_status": "The current repository is an MVP restricted to one explicitly configured private group through ALLOWED_GROUP_ID. Multi-group subscription operation is a future product direction and is not implemented in the current code. PLAYER queue management exists; optional live group-call streaming is a separate integration.",
+      "verified_stack": [
+        "Base runtime: Python 3.8+; aiogram 2.25.1 and python-dotenv 1.0.1 are pinned in requirements.txt.",
+        "Shared SQLite schema and persistent settings are used by both bots.",
+        "Optional live-call service: Python 3.10+ with py-tgcalls[telethon] 3.0.1, isolated in requirements-player.txt and separate player service/controller modules."
+      ],
       "guardrails": [
-        "Preserve the product boundaries between the owner admin panel, purchase/store bot, GUARD bot, and PLAYER bot.",
-        "Treat GUARD free/paid access and PLAYER paid-only access as explicit product rules; never unlock PLAYER execution before subscription approval.",
-        "Restrict activation commands to the owner's main account or operators explicitly authorized through the owner panel; ordinary group admins must not activate bots.",
-        "Keep multi-group and subscription isolation in mind and avoid regressions to existing group behavior."
+        "Preserve the product boundaries between the owner admin panel, purchase/store bot, GUARD bot, and PLAYER bot when evolving the commercial platform.",
+        "Treat GUARD free/paid access and PLAYER paid-only access as explicit target product rules; do not unlock PLAYER execution before subscription approval.",
+        "Restrict future activation commands to the owner's main account or operators explicitly authorized through the owner panel; ordinary group admins must not activate bots.",
+        "Do not describe or enable multi-group operation as already implemented. Any migration from the current single-group restriction must deliberately update authorization checks, storage isolation, and tests.",
+        "Preserve existing group behavior and the current fail-safe decisions unless a reviewed change explicitly replaces them."
       ],
       "workflow": [
-        "Inspect existing commands, handlers, permissions, and storage before changing behavior.",
-        "Prefer incremental, backward-compatible changes with tests for permissions and subscription boundaries."
+        "Inspect existing commands, handlers, permissions, group-scoping checks, and SQLite schema before changing behavior.",
+        "Use focused regression tests for group isolation, admin permissions, subscription gates, and moderation behavior.",
+        "Keep optional PLAYER streaming dependencies separate from the base GUARD runtime."
+      ],
+      "test_commands": [
+        "python -m pip install -r requirements.txt",
+        "python -m unittest discover -s tests -v"
+      ],
+      "known_risks": [
+        "The current single-group restriction is a real architectural boundary; it is not safe to remove only the ALLOWED_GROUP_ID check without migrating database and storage scoping.",
+        "GUARD moderation deliberately skips automatic moderation when Telegram admin-role verification fails; this can let a non-admin message pass filters during an API outage.",
+        "End-to-end Telegram group-call streaming tests are still pending.",
+        "The optional live-call dependency stack requires Python 3.10+ and a supported OS; Windows 7 cannot run it."
       ]
     },
     {
       "id": "poodineh-school",
       "name": "POODINEH_SCHOOL",
       "repository": "masih23kk-max/POODINEH_SCHOOL",
-      "purpose": "A school platform for one Iranian public middle school, serving grades 7, 8, and 9.",
+      "purpose": "A Persian RTL school platform for one Iranian public middle school, serving grades 7, 8, and 9.",
+      "current_status": "The repository contains role-based login, school administration, class and lesson assignment, homework, timed assessments/quizzes, messaging, announcements, attendance, discipline workflows, and access-control tests. The README says integrated real-world school workflow validation is still ongoing.",
+      "verified_stack": [
+        "PHP-rendered application using PDO/PDO MySQL; database target is MySQL or MariaDB.",
+        "Frontend is separated PHP/HTML, CSS, and JavaScript with existing Vazirmatn font assets; AGENTS.md explicitly says there is no React runtime.",
+        "CI tests PHP 7.4 and 8.2, runs Playwright browser checks with Node.js 20, uses isolated SQLite fixtures for browser tests, and separately checks schema against MySQL 8."
+      ],
       "guardrails": [
-        "Keep the first delivery focused on reliable day-to-day school operations rather than advanced features.",
-        "Preserve the student, teacher, parent, and admin roles, and do not assume hidden or privileged access is available to ordinary users.",
-        "Do not revive obsolete project folders or database names; inspect the current repository and schema before making changes.",
-        "Do not implement deferred exam functionality unless it is explicitly part of the current task."
+        "Keep this a single-school Persian fa-IR RTL platform for grades 7, 8, and 9; preserve the student, teacher, parent, and admin roles.",
+        "Follow AGENTS.md and the approved illustrated pastel-purple public experience and dark admin palette; reuse the current CSS tokens and font assets.",
+        "Do not add React or a decorative framework solely for visual effects; preserve the existing PHP routes, native forms, separated CSS/JS, and accessibility behavior.",
+        "Preserve class scoping, parent-child data isolation, role authorization, CSRF/session protections, file ownership checks, and existing security contracts.",
+        "Do not assume the system is fully handed over just because CI passes; real-school end-to-end workflow validation remains important."
       ],
       "workflow": [
-        "Verify the current PHP/runtime compatibility and database schema before selecting an implementation.",
-        "Prefer beginner-friendly setup steps and changes that can be handed over to school staff."
+        "Inspect existing PHP pages, database schema/migrations, security contracts, and browser tests before making changes.",
+        "Keep production MySQL configuration separate from CI-only SQLite fixtures.",
+        "For visual changes, validate responsive layout, long Persian text, keyboard focus, touch targets, and prefers-reduced-motion."
+      ],
+      "test_commands": [
+        "Run PHP lint on every changed PHP file with php -l.",
+        "Use the GitHub Actions Browser smoke tests workflow (PHP 7.4 and 8.2, security/schema contracts, and Playwright browser tests).",
+        "Use the separate MySQL 8 schema/migration checks in CI for database changes."
+      ],
+      "known_risks": [
+        "The database/schema.sql file is for fresh installs and does not migrate existing school databases; use reviewed migration files after taking a backup.",
+        "CI browser tests use an isolated SQLite database and do not test against the school's live database.",
+        "A green subset of tests does not establish that all school workflows have been validated by school staff."
       ]
     },
     {
       "id": "tropical-fruit-platform",
       "name": "Tropical Fruit Platform",
       "repository": "masih23kk-max/tropical-fruit-platform",
-      "purpose": "A subscription-based, multi-store, white-label fruit-arrangement ordering experience for in-store kiosks and QR web apps.",
+      "purpose": "A multi-store fruit-arrangement POS and order-intake platform, with broader white-label customer-web and kiosk architecture documented for future evolution.",
+      "current_status": "The current README describes an in-person multi-store POS/order-intake system. Customers do not create accounts; staff capture name and phone for pickup/customer-club use. Platform accounts are limited to the owner administrator and each store's manager. Architecture documentation describes the broader customer-web, kiosk, subscription, and white-label direction. A live production host and its supporting services are not yet verified.",
+      "verified_stack": [
+        "Frontend: React 19, TypeScript 5.8, and Vite 6.",
+        "Backend: Node.js 20+ and Express 4 REST API; PostgreSQL access uses the pg package.",
+        "PostgreSQL is the persistent source of truth when DATABASE_URL is configured.",
+        "Backend tests use Node's built-in test runner; CI also runs PostgreSQL migrations/integration checks and a TypeScript/Vite frontend build."
+      ],
       "guardrails": [
-        "Keep each store's identity, logo, theme, catalog, and customer-facing experience under that store's own branding.",
-        "Store managers control which products, options, promotions, and services are enabled; recommendations must never surface disabled items.",
-        "Keep the order flow centered on container selection, basic fruit, arrangement categories, and decoration.",
-        "Recalculate the total immediately after every selection and keep the running total visible.",
-        "Preserve both kiosk and QR web ordering flows when changing shared functionality."
+        "Preserve tenant/store scoping: every tenant-owned query and mutation must be restricted to the resolved store; deny cross-tenant access by default.",
+        "Calculate authoritative order totals on the server; browser totals are previews only.",
+        "Only expose active catalog items and store-enabled features; server-side validation must enforce the same rule as the UI.",
+        "Do not assume customer login accounts exist in the current implementation; customer name/phone are captured for pickup and customer-club use.",
+        "Keep the current POS/API behavior stable while building the broader customer web, kiosk, subscriptions, scheduling, and white-label roadmap.",
+        "Never claim production deployment or persistent operation without verified host, PostgreSQL, DNS, HTTPS, backup, and restore configuration."
       ],
       "workflow": [
-        "Inspect the current UI and implementation before changing visual structure; preserve the approved Tropical Modern design direction.",
-        "Test store isolation, enabled/disabled options, price recalculation, and both ordering surfaces for relevant changes."
+        "Use Node.js 20+ for local development and CI-compatible tests.",
+        "Run backend tests, frontend type-check/build, and PostgreSQL migration/integration checks for changes that touch those areas.",
+        "Inspect existing API authorization, store scoping, migrations, and the approved dark glass visual system before refactoring."
+      ],
+      "test_commands": [
+        "cd 02-BACKEND && npm test",
+        "npm install --prefix 01-FRONTEND && npm run build --prefix 01-FRONTEND",
+        "With DATABASE_URL configured: bash 07-DEPLOYMENT/Build/apply-migrations.sh"
+      ],
+      "known_risks": [
+        "Without DATABASE_URL the API uses in-memory storage for local tests/development; data is lost on restart and this is not persistent production storage.",
+        "Production host, database, DNS, HTTPS, off-host backups, and restore verification remain separate provisioning tasks.",
+        "Frontend build success does not replace PostgreSQL-backed API integration and tenant-isolation tests."
       ]
     }
   ]
