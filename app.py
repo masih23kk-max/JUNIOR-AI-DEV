@@ -18,6 +18,36 @@ def validate_repo_path(repo, file_path):
     if file_path.startswith("/") or any(part in ("", ".", "..") for part in parts) or any(ord(ch) < 32 for ch in file_path):
         raise ValueError("Unsafe repository file path")
 
+def github_directory_entries(repo, directory="", ref=None):
+    """List a repository directory without exposing arbitrary GitHub API paths."""
+    if not isinstance(repo, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
+        raise ValueError("Repository must use owner/name format")
+    api_path = "/repos/" + repo + "/contents"
+    if directory:
+        if not isinstance(directory, str) or directory.startswith("/"):
+            raise ValueError("Unsafe directory path")
+        parts = directory.split("/")
+        if len(directory) > 400 or any(part in ("", ".", "..") for part in parts) or any(ord(ch) < 32 for ch in directory):
+            raise ValueError("Unsafe directory path")
+        api_path += "/" + urllib.parse.quote(directory, safe="/")
+    if ref:
+        api_path += "?" + urllib.parse.urlencode({"ref": ref})
+    result = github_request(api_path)
+    if not isinstance(result, list):
+        raise ValueError("Selected path is not a directory")
+    entries = []
+    for item in result:
+        if item.get("type") not in ("dir", "file"):
+            continue
+        entries.append({
+            "name": item.get("name", ""),
+            "path": item.get("path", ""),
+            "type": item.get("type", ""),
+            "size": item.get("size", 0),
+        })
+    return sorted(entries, key=lambda item: (item["type"] != "dir", item["name"].lower()))
+
+
 def parse_edit_proposal(answer):
     """Parse a model's JSON full-file edit proposal, including optional code fences."""
     if not isinstance(answer, str):
@@ -98,6 +128,13 @@ class Handler(BaseHTTPRequestHandler):
                 repos=github_request("/user/repos?per_page=100&sort=updated")
                 return self.send_json(200, {"repos":[{"full_name":r["full_name"],"default_branch":r["default_branch"],"private":r["private"]} for r in repos]})
             except Exception as e: return self.send_json(503,{"error":str(e)})
+        if path == "/api/tree":
+            q=urllib.parse.parse_qs(parsed.query); repo=q.get("repo",[""])[0]; directory=q.get("path",[""])[0]; branch=q.get("branch",[None])[0]
+            try:
+                entries=github_directory_entries(repo,directory,ref=branch)
+                return self.send_json(200,{"entries":entries,"path":directory,"repo":repo,"branch":branch})
+            except urllib.error.HTTPError as e: return self.send_json(e.code,{"error":"GitHub returned HTTP "+str(e.code)})
+            except Exception as e: return self.send_json(400,{"error":str(e)})
         if path == "/api/file":
             q=urllib.parse.parse_qs(parsed.query); repo=q.get("repo",[""])[0]; file_path=q.get("path",[""])[0]; branch=q.get("branch",[None])[0]
             try:
