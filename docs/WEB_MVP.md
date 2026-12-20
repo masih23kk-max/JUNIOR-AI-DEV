@@ -1,7 +1,7 @@
 # Junior AI Dev Web MVP + GitHub editor
 
 ## Run locally
-Requires Python 3.8+: `python app.py`; open http://localhost:8080.
+Requires Python 3.8+. Copy `.env.example` to `.env`, add your provider key and GitHub token, then run `python app.py` and open http://localhost:8080. The app reads `.env` automatically; existing shell environment variables take precedence. On Windows Command Prompt: `copy .env.example .env`, edit `.env` in Notepad, then run `python app.py`.
 
 ## Provider API keys
 Configure at least one server environment key: `JUNIOR_CLOD_API_KEY`, `JUNIOR_OPENROUTER_API_KEY`, `JUNIOR_ZAI_API_KEY`, `JUNIOR_AXFORGE_API_KEY`, `JUNIOR_GEMINI_API_KEY`, or `JUNIOR_GROQ_API_KEY`. Optional model overrides use the matching `JUNIOR_*_MODEL` variable. Verify provider models, limits, and terms: free offerings change over time. The built-in catalog currently includes CLōD, OpenRouter, Z.AI, AxForge, Gemini, and Groq. Automatic fallback tries CLōD/OpenRouter/Z.AI/AxForge/Gemini before Groq. The free list notes that AxForge requires a card check (not charged), and Gemini free-tier quota/terms vary by region and account. Catalog: https://github.com/mnfst/awesome-free-llm-apis.
@@ -11,7 +11,7 @@ AxForge model default uses the provider's published model ID `qwen3.8-27b-nvfp4`
 ## GitHub connection (required for repository editor)
 1. Create a GitHub fine-grained personal access token in your own account, limited to selected repositories.
 2. Grant **Contents: Read and write** and **Metadata: Read-only** on those repos (repo listing endpoint requires repo access).
-3. Set the token as server environment variable `JUNIOR_GITHUB_TOKEN`. Never place it in frontend files or commit it to this repo.
+3. Set the token as `JUNIOR_GITHUB_TOKEN` in the local `.env` file. Never place it in frontend files or commit it to this repo; `.env` is excluded by `.gitignore`.
 4. Restart the server. In UI choose **مدیریت GitHub**, select a repository, browse folders and files in the repository browser or enter a file path (e.g. `README.md`), load, edit, then click save. The UI confirms before committing.
 
 The repository editor includes a folder/file browser. Choose a repository and branch, open folders, and click a file to load it into the editor.\n\n## Chat with repository context
