@@ -35,7 +35,9 @@ PROVIDERS = {
     "groq": {"base_url": "https://api.groq.com/openai/v1", "model_env": "JUNIOR_GROQ_MODEL", "key_env": "JUNIOR_GROQ_API_KEY", "default_model": "openai/gpt-oss-20b"},
     "openrouter": {"base_url": "https://openrouter.ai/api/v1", "model_env": "JUNIOR_OPENROUTER_MODEL", "key_env": "JUNIOR_OPENROUTER_API_KEY", "default_model": "openrouter/free"},
     "clod": {"base_url": "https://api.clod.io/v1", "model_env": "JUNIOR_CLOD_MODEL", "key_env": "JUNIOR_CLOD_API_KEY", "default_model": "clod/trinity-mini"},
-    "gemini": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "model_env": "JUNIOR_GEMINI_MODEL", "key_env": "JUNIOR_GEMINI_API_KEY", "default_model": "gemini-2.5-flash-lite"},
+    "gemini": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "model_env": "JUNIOR_GEMINI_MODEL", "key_env": "JUNIOR_GEMINI_API_KEY", "default_model": "gemini-3.5-flash-lite"},
+    "zai": {"base_url": "https://open.bigmodel.cn/api/paas/v4", "model_env": "JUNIOR_ZAI_MODEL", "key_env": "JUNIOR_ZAI_API_KEY", "default_model": "glm-4.7-flash"},
+    "axforge": {"base_url": "https://api.axforge.ai/v1", "model_env": "JUNIOR_AXFORGE_MODEL", "key_env": "JUNIOR_AXFORGE_API_KEY", "default_model": "qwen3.8-27b"},
 }
 
 def github_request(path, method="GET", payload=None):
@@ -136,7 +138,7 @@ class Handler(BaseHTTPRequestHandler):
                 safe_messages.insert(0,{"role":"system","content":context_prompt})
             messages=safe_messages
             preferred=data.get("provider","auto")
-            order=([preferred] if preferred in PROVIDERS else []) + [x for x in ("groq","clod","openrouter","gemini") if x != preferred]
+            order=([preferred] if preferred in PROVIDERS else []) + [x for x in ("clod","openrouter","zai","axforge","gemini","groq") if x != preferred]
             failures=[]
             for name in order:
                 p=PROVIDERS[name]; key=os.getenv(p["key_env"])
