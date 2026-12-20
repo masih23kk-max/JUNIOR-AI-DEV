@@ -12,9 +12,9 @@ Gemini model default uses `gemini-3.5-flash-lite`; Google recommends this newer 
 1. Create a GitHub fine-grained personal access token in your own account, limited to selected repositories.
 2. Grant **Contents: Read and write** and **Metadata: Read-only** on those repos (repo listing endpoint requires repo access).
 3. Set the token as server environment variable `JUNIOR_GITHUB_TOKEN`. Never place it in frontend files or commit it to this repo.
-4. Restart the server. In UI choose **مدیریت GitHub**, select a repository, enter a file path (e.g. `README.md`), load, edit, then click save. The UI confirms before committing.
+4. Restart the server. In UI choose **مدیریت GitHub**, select a repository, browse folders and files in the repository browser or enter a file path (e.g. `README.md`), load, edit, then click save. The UI confirms before committing.
 
-## Chat with repository context
+The repository editor includes a folder/file browser. Choose a repository and branch, open folders, and click a file to load it into the editor.\n\n## Chat with repository context
 In the assistant workspace, load repositories, choose a repo and branch, and enter a file path. The file is read server-side and supplied to the model as untrusted context (up to 60,000 characters). The model can explain and propose changes. In the GitHub editor, enter an edit instruction and generate a full-file draft. Review or restore the original text, then save explicitly after the confirmation prompt; generating a draft never commits automatically.
 
 ## AI-assisted file edits
