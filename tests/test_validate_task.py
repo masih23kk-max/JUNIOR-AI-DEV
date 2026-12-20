@@ -23,7 +23,7 @@ class ValidateTaskTests(unittest.TestCase):
         self.assertEqual(validate(COMPLETE), [])
 
     def test_acceptance_criteria_can_be_a_checklist(self):
-        request = "- **Acceptance criteria:**\\n  - [ ] App starts successfully\\n- **Permission:** inspect"
+                request = "- **Acceptance criteria:**\n  - [ ] App starts successfully\n- **Permission:** inspect"
         self.assertNotIn("Acceptance criteria", validate(request))
 
     def test_reports_blank_fields(self):
