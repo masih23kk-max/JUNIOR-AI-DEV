@@ -18,7 +18,7 @@ The repository editor includes a folder/file browser. Choose a repository and br
 In the assistant workspace, load repositories, choose a repo and branch, and enter a file path. The file is read server-side and supplied to the model as untrusted context (up to 60,000 characters). The model can explain and propose changes. In the GitHub editor, enter an edit instruction and generate a full-file draft. Review or restore the original text, then save explicitly after the confirmation prompt; generating a draft never commits automatically.
 
 ## AI-assisted file edits
-After loading a text file in the GitHub editor, enter an instruction and select **Build AI draft**. Junior reads the selected file and returns a full-file proposal. Review it in the editor, then commit only by using the separate save action. The AI edit endpoint does not write to GitHub.
+After loading a text file in the GitHub editor, enter an instruction and select **Build AI draft**. Junior reads the selected file and returns a full-file proposal. Review the unified diff and full proposed text in the editor, then commit only by using the separate save action. The AI edit endpoint does not write to GitHub.
 
 ## Security limitations
 - Server binds to localhost only; do not expose publicly as-is.
