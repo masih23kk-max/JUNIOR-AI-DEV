@@ -143,6 +143,7 @@ class WebApiHelperTests(unittest.TestCase):
             self.assertTrue(profile["verified_stack"])
             self.assertTrue(profile["known_risks"])
             self.assertTrue(profile["test_commands"])
+        self.assertEqual(mlbb["default_branch"], "main")
         self.assertIn("one explicitly configured private group", mlbb["current_status"])
         self.assertIn("timed", poodineh["current_status"].lower())
         self.assertIn("do not create accounts", tropical["current_status"])

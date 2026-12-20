@@ -34,7 +34,8 @@
         "GUARD moderation deliberately skips automatic moderation when Telegram admin-role verification fails; this can let a non-admin message pass filters during an API outage.",
         "End-to-end Telegram group-call streaming tests are still pending.",
         "The optional live-call dependency stack requires Python 3.10+ and a supported OS; Windows 7 cannot run it."
-      ]
+      ],
+      "default_branch": "main"
     },
     {
       "id": "poodineh-school",
@@ -68,7 +69,8 @@
         "The database/schema.sql file is for fresh installs and does not migrate existing school databases; use reviewed migration files after taking a backup.",
         "CI browser tests use an isolated SQLite database and do not test against the school's live database.",
         "A green subset of tests does not establish that all school workflows have been validated by school staff."
-      ]
+      ],
+      "default_branch": "main"
     },
     {
       "id": "tropical-fruit-platform",
@@ -104,7 +106,8 @@
         "Without DATABASE_URL the API uses in-memory storage for local tests/development; data is lost on restart and this is not persistent production storage.",
         "Production host, database, DNS, HTTPS, off-host backups, and restore verification remain separate provisioning tasks.",
         "Frontend build success does not replace PostgreSQL-backed API integration and tenant-isolation tests."
-      ]
+      ],
+      "default_branch": "main"
     }
   ]
 }

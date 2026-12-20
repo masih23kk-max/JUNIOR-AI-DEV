@@ -173,6 +173,7 @@ def load_project_profile(repo, profiles_path=PROJECT_PROFILES_PATH):
                 "id": item.get("id", ""),
                 "name": item.get("name", item.get("id", repo)),
                 "repository": registered_repo,
+                "default_branch": item.get("default_branch", "main"),
                 "purpose": item.get("purpose", ""),
                 "current_status": item.get("current_status", ""),
                 "verified_stack": [value for value in item.get("verified_stack", []) if isinstance(value, str)],
@@ -295,6 +296,7 @@ class Handler(BaseHTTPRequestHandler):
                         "id": profile["id"],
                         "name": profile["name"],
                         "repository": profile["repository"],
+                        "default_branch": profile.get("default_branch", "main"),
                         "purpose": profile.get("purpose", ""),
                         "current_status": profile.get("current_status", ""),
                         "verified_stack": profile.get("verified_stack", []),
@@ -304,7 +306,8 @@ class Handler(BaseHTTPRequestHandler):
                         "error": None,
                     }
                     try:
-                        result = github_request("/repos/" + repo + "/actions/runs?per_page=5")
+                        query = urllib.parse.urlencode({"branch": profile.get("default_branch", "main"), "per_page": 5})
+                        result = github_request("/repos/" + repo + "/actions/runs?" + query)
                         entry["latest_run"] = latest_workflow_summary(result.get("workflow_runs", []))
                     except urllib.error.HTTPError as e:
                         entry["error"] = "GitHub API HTTP " + str(e.code) + ". Check repository access and Actions: Read permission."
