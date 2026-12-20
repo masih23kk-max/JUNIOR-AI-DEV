@@ -49,7 +49,7 @@ class WebApiHelperTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as folder:
             env_file = Path(folder) / ".env"
-            env_file.write_text("\\n".join(['JUNIOR_GITHUB_TOKEN="from-file"', "JUNIOR_TEST_MODEL=local-model", "# ignored", ""]) , encoding="utf-8")
+            env_file.write_text(chr(10).join(['JUNIOR_GITHUB_TOKEN="from-file"', "JUNIOR_TEST_MODEL=local-model", "# ignored", ""]), encoding="utf-8")
             with patch.dict(os.environ, {"JUNIOR_GITHUB_TOKEN": "from-shell"}, clear=False):
                 os.environ.pop("JUNIOR_TEST_MODEL", None)
                 app.load_env_file(env_file)
@@ -58,7 +58,7 @@ class WebApiHelperTests(unittest.TestCase):
                 os.environ.pop("JUNIOR_TEST_MODEL", None)
 
     def test_builds_unified_edit_diff(self):
-        diff = app.build_edit_diff("old value\\n", "new value\\n", "sample.py")
+        diff = app.build_edit_diff("old value" + chr(10), "new value" + chr(10), "sample.py")
         self.assertIn("--- sample.py", diff)
         self.assertIn("+++ sample.py (Junior draft)", diff)
         self.assertIn("-old value", diff)
