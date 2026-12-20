@@ -49,7 +49,7 @@ class WebApiHelperTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as folder:
             env_file = Path(folder) / ".env"
-            env_file.write_text('JUNIOR_GITHUB_TOKEN="from-file"\\nJUNIOR_TEST_MODEL=local-model\\n# ignored\\n', encoding="utf-8")
+            env_file.write_text("\\n".join(['JUNIOR_GITHUB_TOKEN="from-file"', "JUNIOR_TEST_MODEL=local-model", "# ignored", ""]) , encoding="utf-8")
             with patch.dict(os.environ, {"JUNIOR_GITHUB_TOKEN": "from-shell"}, clear=False):
                 os.environ.pop("JUNIOR_TEST_MODEL", None)
                 app.load_env_file(env_file)
