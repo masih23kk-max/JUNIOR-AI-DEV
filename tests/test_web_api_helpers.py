@@ -9,6 +9,21 @@ import app
 
 
 class WebApiHelperTests(unittest.TestCase):
+    @patch("app.github_request")
+    def test_lists_directory_entries_with_branch(self, request):
+        request.return_value = [
+            {"name": "main.py", "path": "src/main.py", "type": "file", "size": 20},
+            {"name": "lib", "path": "src/lib", "type": "dir", "size": 0},
+        ]
+        entries = app.github_directory_entries("owner/repo", "src", ref="dev")
+        self.assertEqual(entries[0]["type"], "dir")
+        self.assertEqual(entries[1]["name"], "main.py")
+        request.assert_called_once_with("/repos/owner/repo/contents/src?ref=dev")
+
+    def test_rejects_directory_traversal(self):
+        with self.assertRaises(ValueError):
+            app.github_directory_entries("owner/repo", "../private")
+
     def test_parses_plain_and_fenced_edit_json(self):
         summary, content = app.parse_edit_proposal('{"summary":"Fixed bug","content":"print(1)"}')
         self.assertEqual(summary, "Fixed bug")
