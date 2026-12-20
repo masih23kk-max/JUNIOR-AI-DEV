@@ -42,20 +42,16 @@ class WebApiHelperTests(unittest.TestCase):
             os.environ.pop("JUNIOR_CLOUDFLARE_ACCOUNT_ID", None)
 
     def test_load_env_file_does_not_override_shell_values(self):
-        import os
         import tempfile
         from pathlib import Path
-        from unittest.mock import patch
 
         with tempfile.TemporaryDirectory() as folder:
             env_file = Path(folder) / ".env"
             env_file.write_text(chr(10).join(['JUNIOR_GITHUB_TOKEN="from-file"', "JUNIOR_TEST_MODEL=local-model", "# ignored", ""]), encoding="utf-8")
-            with patch.dict(os.environ, {"JUNIOR_GITHUB_TOKEN": "from-shell"}, clear=False):
-                os.environ.pop("JUNIOR_TEST_MODEL", None)
-                app.load_env_file(env_file)
-                self.assertEqual(os.environ["JUNIOR_GITHUB_TOKEN"], "from-shell")
-                self.assertEqual(os.environ["JUNIOR_TEST_MODEL"], "local-model")
-                os.environ.pop("JUNIOR_TEST_MODEL", None)
+            target = {"JUNIOR_GITHUB_TOKEN": "from-shell"}
+            app.load_env_file(env_file, target)
+            self.assertEqual(target["JUNIOR_GITHUB_TOKEN"], "from-shell")
+            self.assertEqual(target["JUNIOR_TEST_MODEL"], "local-model")
 
     def test_builds_unified_edit_diff(self):
         diff = app.build_edit_diff("old value" + chr(10), "new value" + chr(10), "sample.py")
