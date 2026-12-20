@@ -24,5 +24,5 @@ After loading a text file in the GitHub editor, enter an instruction and select 
 - Server binds to localhost only; do not expose publicly as-is.
 - GitHub token is server-side; UI does not receive it. It grants write access to selected repos, so restrict its scope and revoke it when no longer needed.
 - No user authentication, request rate limiting, history persistence, multi-user isolation, or automated code execution currently.
-- File read/write currently supports text files up to about 1 MB; save uses GitHub contents API and commits to repository default branch.
+- File read/write currently supports text files up to about 1 MB; save uses GitHub contents API and commits to the selected branch. Save checks the GitHub blob SHA captured when the file was loaded and refuses stale writes with a reload warning.
 - Chat context: in the assistant workspace, load repositories, select a repository and branch, then enter a file path (for example `app.py`). The selected text file is fetched server-side and included as untrusted context for that chat request. The model can analyze it and suggest edits; changes are still saved explicitly through the GitHub editor with a confirmation.
