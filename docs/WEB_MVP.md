@@ -6,7 +6,7 @@ Requires Python 3.8+: `python app.py`; open http://localhost:8080.
 ## Provider API keys
 Configure at least one server environment key: `JUNIOR_CLOD_API_KEY`, `JUNIOR_OPENROUTER_API_KEY`, `JUNIOR_ZAI_API_KEY`, `JUNIOR_AXFORGE_API_KEY`, `JUNIOR_GEMINI_API_KEY`, or `JUNIOR_GROQ_API_KEY`. Optional model overrides use the matching `JUNIOR_*_MODEL` variable. Verify provider models, limits, and terms: free offerings change over time. The built-in catalog currently includes CLōD, OpenRouter, Z.AI, AxForge, Gemini, and Groq. Automatic fallback tries CLōD/OpenRouter/Z.AI/AxForge/Gemini before Groq. The free list notes that AxForge requires a card check (not charged), and Gemini free-tier quota/terms vary by region and account. Catalog: https://github.com/mnfst/awesome-free-llm-apis.
 
-Gemini model default uses `gemini-3.5-flash-lite`; Google recommends this newer option for new projects instead of the legacy 2.5 Flash-Lite model.
+AxForge model default uses the provider's published model ID `qwen3.8-27b-nvfp4`. The upstream free-API catalog lists AxForge's free allowance after a card check; verify the live terms before enabling.\n\nGemini model default uses `gemini-3.5-flash-lite`; Google recommends this newer option for new projects instead of the legacy 2.5 Flash-Lite model.
 
 ## GitHub connection (required for repository editor)
 1. Create a GitHub fine-grained personal access token in your own account, limited to selected repositories.
