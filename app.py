@@ -1,10 +1,12 @@
-"""Junior AI Dev local web MVP. Uses only Python standard library."""
-import json, os, urllib.request, urllib.error
+"""Junior AI Dev local web MVP with optional GitHub repository access."""
+import json, os, urllib.request, urllib.error, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).parent
 PORT = int(os.getenv("JUNIOR_PORT", "8080"))
+GH_TOKEN = os.getenv("JUNIOR_GITHUB_TOKEN", "")
+GH_API = "https://api.github.com"
 PROVIDERS = {
     "groq": {"base_url": "https://api.groq.com/openai/v1", "model_env": "JUNIOR_GROQ_MODEL", "key_env": "JUNIOR_GROQ_API_KEY", "default_model": "openai/gpt-oss-20b"},
     "openrouter": {"base_url": "https://openrouter.ai/api/v1", "model_env": "JUNIOR_OPENROUTER_MODEL", "key_env": "JUNIOR_OPENROUTER_API_KEY", "default_model": "openrouter/free"},
@@ -12,29 +14,76 @@ PROVIDERS = {
     "gemini": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "model_env": "JUNIOR_GEMINI_MODEL", "key_env": "JUNIOR_GEMINI_API_KEY", "default_model": "gemini-2.5-flash-lite"},
 }
 
+def github_request(path, method="GET", payload=None):
+    if not GH_TOKEN:
+        raise RuntimeError("JUNIOR_GITHUB_TOKEN is not configured on server")
+    data = json.dumps(payload).encode() if payload is not None else None
+    req = urllib.request.Request(GH_API + path, data=data, method=method, headers={
+        "Authorization": "Bearer " + GH_TOKEN, "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json",
+        "User-Agent": "Junior-AI-Dev"
+    })
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        raw = resp.read()
+        return json.loads(raw) if raw else {}
+
 class Handler(BaseHTTPRequestHandler):
     def send_json(self, status, data):
         body = json.dumps(data, ensure_ascii=False).encode()
         self.send_response(status); self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
 
+    def read_body(self):
+        length=int(self.headers.get("Content-Length","0"))
+        if length > 1_500_000: raise ValueError("Request body exceeds 1.5 MB")
+        return json.loads(self.rfile.read(length) or b"{}")
+
     def do_GET(self):
-        if self.path == "/api/status":
+        parsed=urllib.parse.urlparse(self.path); path=parsed.path
+        if path == "/api/status":
             states = {name: {"configured": bool(os.getenv(p["key_env"])), "model": os.getenv(p["model_env"], p["default_model"])} for name,p in PROVIDERS.items()}
-            return self.send_json(200, {"providers": states})
-        if self.path in ("/", "/index.html"):
+            return self.send_json(200, {"providers": states, "github_configured": bool(GH_TOKEN)})
+        if path == "/api/repos":
+            try:
+                repos=github_request("/user/repos?per_page=100&sort=updated")
+                return self.send_json(200, {"repos":[{"full_name":r["full_name"],"default_branch":r["default_branch"],"private":r["private"]} for r in repos]})
+            except Exception as e: return self.send_json(503,{"error":str(e)})
+        if path == "/api/file":
+            q=urllib.parse.parse_qs(parsed.query); repo=q.get("repo",[""])[0]; file_path=q.get("path",[""])[0]
+            if not repo or not file_path or "/" not in repo: return self.send_json(400,{"error":"repo and path are required"})
+            try:
+                result=github_request("/repos/"+repo+"/contents/"+urllib.parse.quote(file_path,safe="/"))
+                if result.get("type")!="file": return self.send_json(400,{"error":"Selected path is not a file"})
+                import base64
+                content=base64.b64decode(result["content"]).decode("utf-8")
+                return self.send_json(200,{"content":content,"sha":result["sha"],"path":file_path,"repo":repo})
+            except urllib.error.HTTPError as e: return self.send_json(e.code,{"error":"GitHub returned HTTP "+str(e.code)})
+            except Exception as e: return self.send_json(503,{"error":str(e)})
+        if path in ("/", "/index.html"):
             data = (ROOT / "web" / "index.html").read_bytes()
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data); return
-        if self.path == "/style.css":
+        if path == "/style.css":
             data=(ROOT/"web"/"style.css").read_bytes()
             self.send_response(200); self.send_header("Content-Type","text/css; charset=utf-8"); self.send_header("Content-Length",str(len(data))); self.end_headers(); self.wfile.write(data); return
         return self.send_json(404, {"error":"Not found"})
 
     def do_POST(self):
-        if self.path != "/api/chat": return self.send_json(404, {"error":"Not found"})
         try:
-            length=int(self.headers.get("Content-Length","0")); data=json.loads(self.rfile.read(length))
+            data=self.read_body()
+            if self.path == "/api/file":
+                repo=data.get("repo",""); file_path=data.get("path",""); content=data.get("content",""); message=data.get("message","Junior update")
+                if not repo or not file_path or "/" not in repo: return self.send_json(400,{"error":"repo and path are required"})
+                if not isinstance(content,str) or len(content)>1_000_000: return self.send_json(400,{"error":"File content invalid or too large"})
+                import base64
+                encoded=base64.b64encode(content.encode()).decode()
+                existing=github_request("/repos/"+repo+"/contents/"+urllib.parse.quote(file_path,safe="/"))
+                payload={"message":message,"content":encoded,"sha":existing["sha"]}
+                branch=data.get("branch")
+                if branch: payload["branch"]=branch
+                result=github_request("/repos/"+repo+"/contents/"+urllib.parse.quote(file_path,safe="/"),"PUT",payload)
+                return self.send_json(200,{"success":True,"commit":result.get("commit",{}).get("html_url","")})
+            if self.path != "/api/chat": return self.send_json(404, {"error":"Not found"})
             messages=data.get("messages", []); preferred=data.get("provider","auto")
             order=([preferred] if preferred in PROVIDERS else []) + [x for x in ("groq","clod","openrouter","gemini") if x != preferred]
             failures=[]
@@ -47,10 +96,10 @@ class Handler(BaseHTTPRequestHandler):
                     with urllib.request.urlopen(req,timeout=60) as resp: result=json.loads(resp.read())
                     answer=result["choices"][0]["message"]["content"]
                     return self.send_json(200,{"answer":answer,"provider":name,"model":payload["model"]})
-                except urllib.error.HTTPError as e:
-                    failures.append(name+": HTTP "+str(e.code))
+                except urllib.error.HTTPError as e: failures.append(name+": HTTP "+str(e.code))
                 except Exception as e: failures.append(name+": "+str(e)[:160])
             return self.send_json(503,{"error":"No configured provider succeeded. Set at least one API key in environment variables.","details":failures})
+        except urllib.error.HTTPError as e: return self.send_json(e.code,{"error":"GitHub API HTTP "+str(e.code)})
         except Exception as e: return self.send_json(400,{"error":str(e)})
 
     def log_message(self, fmt, *args): print("[Junior]", fmt % args)
