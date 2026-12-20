@@ -1,5 +1,5 @@
 """Junior AI Dev local web MVP with optional GitHub repository access."""
-import json, os, re, base64, urllib.request, urllib.error, urllib.parse
+import json, os, re, base64, difflib, urllib.request, urllib.error, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -46,6 +46,19 @@ def github_directory_entries(repo, directory="", ref=None):
             "size": item.get("size", 0),
         })
     return sorted(entries, key=lambda item: (item["type"] != "dir", item["name"].lower()))
+
+
+def build_edit_diff(original, updated, file_path):
+    """Build a bounded unified diff for a user to review before saving."""
+    diff = "".join(difflib.unified_diff(
+        original.splitlines(keepends=True),
+        updated.splitlines(keepends=True),
+        fromfile=file_path,
+        tofile=file_path + " (Junior draft)",
+    ))
+    if len(diff) > 20000:
+        return diff[:20000] + "\n... diff truncated; review the full file in the editor ..."
+    return diff
 
 
 def parse_edit_proposal(answer):
@@ -220,7 +233,8 @@ class Handler(BaseHTTPRequestHandler):
                     summary, updated = parse_edit_proposal(answer)
                 except (ValueError, json.JSONDecodeError):
                     return self.send_json(502,{"error":"The model response was not a valid JSON full-file proposal. Try again or choose another model."})
-                return self.send_json(200,{"success":True,"summary":summary,"content":updated,"provider":used_provider,"model":used_model,"committed":False})
+                diff=build_edit_diff(current_content,updated,file_path)
+                return self.send_json(200,{"success":True,"summary":summary,"content":updated,"diff":diff,"provider":used_provider,"model":used_model,"committed":False})
             if self.path != "/api/chat": return self.send_json(404, {"error":"Not found"})
             messages=data.get("messages", [])
             if not isinstance(messages, list) or not messages or len(messages) > 40:
