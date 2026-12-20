@@ -184,6 +184,22 @@ def load_project_profile(repo, profiles_path=PROJECT_PROFILES_PATH):
     return None
 
 
+def latest_workflow_summary(runs):
+    """Select and normalize the most recently updated workflow run."""
+    if not isinstance(runs, list):
+        return None
+    valid = [item for item in runs if isinstance(item, dict)]
+    if not valid:
+        return None
+    latest = max(
+        valid,
+        key=lambda item: (item.get("updated_at") or "", item.get("created_at") or ""),
+    )
+    fields = ("id", "name", "status", "conclusion", "head_branch", "event",
+              "created_at", "updated_at", "html_url", "run_number")
+    return {key: latest.get(key) for key in fields}
+
+
 def format_project_profile(profile):
     """Format trusted, owner-maintained project guidance for an AI system message."""
     if not profile:
@@ -264,6 +280,40 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/status":
             states = {name: {"configured": provider_is_configured(name,p), "model": os.getenv(p["model_env"], p["default_model"])} for name,p in PROVIDERS.items()}
             return self.send_json(200, {"providers": states, "github_configured": bool(GH_TOKEN)})
+        if path == "/api/project-health":
+            try:
+                registry = json.loads(PROJECT_PROFILES_PATH.read_text(encoding="utf-8"))
+                projects = []
+                for item in registry.get("profiles", []):
+                    if not isinstance(item, dict):
+                        continue
+                    repo = item.get("repository", "")
+                    profile = load_project_profile(repo)
+                    if not profile:
+                        continue
+                    entry = {
+                        "id": profile["id"],
+                        "name": profile["name"],
+                        "repository": profile["repository"],
+                        "purpose": profile.get("purpose", ""),
+                        "current_status": profile.get("current_status", ""),
+                        "verified_stack": profile.get("verified_stack", []),
+                        "known_risks": profile.get("known_risks", []),
+                        "test_commands": profile.get("test_commands", []),
+                        "latest_run": None,
+                        "error": None,
+                    }
+                    try:
+                        result = github_request("/repos/" + repo + "/actions/runs?per_page=5")
+                        entry["latest_run"] = latest_workflow_summary(result.get("workflow_runs", []))
+                    except urllib.error.HTTPError as e:
+                        entry["error"] = "GitHub API HTTP " + str(e.code) + ". Check repository access and Actions: Read permission."
+                    except Exception as e:
+                        entry["error"] = str(e)[:200]
+                    projects.append(entry)
+                return self.send_json(200, {"projects": projects})
+            except Exception as e:
+                return self.send_json(500, {"error": "Could not load project profiles: " + str(e)[:200]})
         if path == "/api/repos":
             try:
                 repos=github_request("/user/repos?per_page=100&sort=updated")

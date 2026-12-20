@@ -148,5 +148,16 @@ class WebApiHelperTests(unittest.TestCase):
         self.assertIn("do not create accounts", tropical["current_status"])
 
 
+    def test_selects_latest_updated_workflow_run(self):
+        runs = [
+            {"id": 1, "name": "older", "updated_at": "2026-01-01T00:00:00Z", "status": "completed"},
+            {"id": 2, "name": "newer", "updated_at": "2026-02-01T00:00:00Z", "status": "in_progress"},
+        ]
+        latest = app.latest_workflow_summary(runs)
+        self.assertEqual(latest["id"], 2)
+        self.assertEqual(latest["name"], "newer")
+        self.assertIsNone(app.latest_workflow_summary([]))
+
+
 if __name__ == "__main__":
     unittest.main()

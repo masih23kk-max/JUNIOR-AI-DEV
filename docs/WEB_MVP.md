@@ -14,7 +14,7 @@ Gemini model default uses `gemini-3.5-flash-lite`; Google recommends this newer 
 
 ## GitHub connection (required for repository editor)
 1. Create a GitHub fine-grained personal access token in your own account, limited to selected repositories.
-2. Grant **Contents: Read and write** and **Metadata: Read-only** on those repos (repo listing endpoint requires repo access).
+2. Grant **Contents: Read and write**, **Metadata: Read-only**, and **Actions: Read-only** on those repos. Actions read access is used only by the read-only project health dashboard; no Actions write permission is needed.
 3. Set the token as `JUNIOR_GITHUB_TOKEN` in the local `.env` file. Never place it in frontend files or commit it to this repo; `.env` is excluded by `.gitignore`.
 4. Restart the server. In UI choose **مدیریت GitHub**, select a repository, browse folders and files in the repository browser or enter a file path (e.g. `README.md`), load, edit, then click save. The UI confirms before committing.
 

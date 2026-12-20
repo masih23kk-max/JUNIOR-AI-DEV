@@ -15,7 +15,7 @@ JUNIOR AI Dev is designed to help its owner inspect GitHub repositories, plan wo
 
 ## Current tools
 
-- **Junior Web Workspace:** Persian RTL chat, provider fallback, GitHub repository browser, file editor, repository-aware chat, automatic project-specific guardrails, AI-generated full-file drafts, and unified diff review. See [Web MVP Setup](docs/WEB_MVP.md).
+- **Junior Web Workspace:** Persian RTL chat, provider fallback, GitHub repository browser/editor, project-specific guidance, AI-generated full-file drafts, unified diff review, and read-only project CI health dashboard. See [Web MVP Setup](docs/WEB_MVP.md).
 - **Project Inspector:** read-only structure scan, stack hints, and JSON report. See [Quick Start](docs/QUICK_START.md).
 - **Task Validator:** checks that task requests include essential details and acceptance criteria.
 - **Automated tests:** documentation checks, browser JavaScript syntax validation, and Python unit tests run in GitHub Actions.
