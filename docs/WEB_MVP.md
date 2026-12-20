@@ -6,14 +6,19 @@ Requires Python 3.8+: `python app.py`; open http://localhost:8080.
 ## Provider API keys
 Configure at least one server environment key: `JUNIOR_CLOD_API_KEY`, `JUNIOR_OPENROUTER_API_KEY`, `JUNIOR_ZAI_API_KEY`, `JUNIOR_AXFORGE_API_KEY`, `JUNIOR_GEMINI_API_KEY`, or `JUNIOR_GROQ_API_KEY`. Optional model overrides use the matching `JUNIOR_*_MODEL` variable. Verify provider models, limits, and terms: free offerings change over time. The built-in catalog currently includes CLōD, OpenRouter, Z.AI, AxForge, Gemini, and Groq. Automatic fallback tries CLōD/OpenRouter/Z.AI/AxForge/Gemini before Groq. The free list notes that AxForge requires a card check (not charged), and Gemini free-tier quota/terms vary by region and account. Catalog: https://github.com/mnfst/awesome-free-llm-apis.
 
-Gemini model default uses `gemini-3.5-flash-lite`; Google recommends this newer option for new projects instead of the legacy 2.5 Flash-Lite model.\n\n## GitHub connection (required for repository editor)
+Gemini model default uses `gemini-3.5-flash-lite`; Google recommends this newer option for new projects instead of the legacy 2.5 Flash-Lite model.
+
+## GitHub connection (required for repository editor)
 1. Create a GitHub fine-grained personal access token in your own account, limited to selected repositories.
 2. Grant **Contents: Read and write** and **Metadata: Read-only** on those repos (repo listing endpoint requires repo access).
 3. Set the token as server environment variable `JUNIOR_GITHUB_TOKEN`. Never place it in frontend files or commit it to this repo.
 4. Restart the server. In UI choose **مدیریت GitHub**, select a repository, enter a file path (e.g. `README.md`), load, edit, then click save. The UI confirms before committing.
 
 ## Chat with repository context
-In the assistant workspace, load repositories, choose a repo and branch, and enter a file path. The file is read server-side and supplied to the model as untrusted context (up to 60,000 characters). The model can explain and propose changes, while actual commits still require the separate GitHub editor save confirmation.
+In the assistant workspace, load repositories, choose a repo and branch, and enter a file path. The file is read server-side and supplied to the model as untrusted context (up to 60,000 characters). The model can explain and propose changes. In the GitHub editor, enter an edit instruction and generate a full-file draft. Review or restore the original text, then save explicitly after the confirmation prompt; generating a draft never commits automatically.
+
+## AI-assisted file edits
+After loading a text file in the GitHub editor, enter an instruction and select **Build AI draft**. Junior reads the selected file and returns a full-file proposal. Review it in the editor, then commit only by using the separate save action. The AI edit endpoint does not write to GitHub.
 
 ## Security limitations
 - Server binds to localhost only; do not expose publicly as-is.
