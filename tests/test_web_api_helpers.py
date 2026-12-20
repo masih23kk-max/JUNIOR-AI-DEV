@@ -24,6 +24,22 @@ class WebApiHelperTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             app.github_directory_entries("owner/repo", "../private")
 
+    def test_load_env_file_does_not_override_shell_values(self):
+        import os
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as folder:
+            env_file = Path(folder) / ".env"
+            env_file.write_text('JUNIOR_GITHUB_TOKEN="from-file"\\nJUNIOR_TEST_MODEL=local-model\\n# ignored\\n', encoding="utf-8")
+            with patch.dict(os.environ, {"JUNIOR_GITHUB_TOKEN": "from-shell"}, clear=False):
+                os.environ.pop("JUNIOR_TEST_MODEL", None)
+                app.load_env_file(env_file)
+                self.assertEqual(os.environ["JUNIOR_GITHUB_TOKEN"], "from-shell")
+                self.assertEqual(os.environ["JUNIOR_TEST_MODEL"], "local-model")
+                os.environ.pop("JUNIOR_TEST_MODEL", None)
+
     def test_builds_unified_edit_diff(self):
         diff = app.build_edit_diff("old value\\n", "new value\\n", "sample.py")
         self.assertIn("--- sample.py", diff)
