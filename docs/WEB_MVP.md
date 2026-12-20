@@ -1,29 +1,20 @@
-# Junior AI Dev Web MVP
-
-## What exists
-A lightweight RTL Persian chat UI and Python standard-library server. The server calls OpenAI-compatible APIs and attempts fallback providers if the selected provider fails.
+# Junior AI Dev Web MVP + GitHub editor
 
 ## Run locally
-Requires Python 3.8+:
-```bash
-python app.py
-``
-Open http://localhost:8080
+Requires Python 3.8+: `python app.py`; open http://localhost:8080.
 
-## API keys
-Never paste keys into source code or commit them. Configure at least one environment variable before launching:
-- `JUNIOR_GROQ_API_KEY`
-- `JUNIOR_CLOD_API_KEY`
-- `JUNIOR_OPENROUTER_API_KEY`
-- `JUNIOR_GEMINI_API_KEY`
+## Provider API keys
+Configure at least one server environment key: `JUNIOR_GROQ_API_KEY`, `JUNIOR_CLOD_API_KEY`, `JUNIOR_OPENROUTER_API_KEY`, or `JUNIOR_GEMINI_API_KEY`. Optional model overrides use the matching `JUNIOR_*_MODEL` variable. Verify provider models, limits, and terms: free offerings change over time. Catalog: https://github.com/mnfst/awesome-free-llm-apis.
 
-Optional model overrides: `JUNIOR_GROQ_MODEL`, `JUNIOR_CLOD_MODEL`, `JUNIOR_OPENROUTER_MODEL`, `JUNIOR_GEMINI_MODEL`.
+## GitHub connection (required for repository editor)
+1. Create a GitHub fine-grained personal access token in your own account, limited to selected repositories.
+2. Grant **Contents: Read and write** and **Metadata: Read-only** on those repos (repo listing endpoint requires repo access).
+3. Set the token as server environment variable `JUNIOR_GITHUB_TOKEN`. Never place it in frontend files or commit it to this repo.
+4. Restart the server. In UI choose **مدیریت GitHub**, select a repository, enter a file path (e.g. `README.md`), load, edit, then click save. The UI confirms before committing.
 
-Defaults are provisional. Confirm current model IDs, provider quotas, eligibility and terms before use. Provider catalog reference: https://github.com/mnfst/awesome-free-llm-apis . Free API availability can change; this starter does not promise unlimited or always-free inference.
-
-## Security / limits
-- Server binds to localhost only by default.
-- API keys remain in server environment; browser never receives them.
-- No chat persistence yet.
-- This is an MVP: it does not yet read or modify GitHub repositories, run code, manage projects, or authenticate users.
-- Do not expose this server publicly without authentication, rate limiting, secret management and request-size limits.
+## Security limitations
+- Server binds to localhost only; do not expose publicly as-is.
+- GitHub token is server-side; UI does not receive it. It grants write access to selected repos, so restrict its scope and revoke it when no longer needed.
+- No user authentication, request rate limiting, history persistence, multi-user isolation, or automated code execution currently.
+- File read/write currently supports text files up to about 1 MB; save uses GitHub contents API and commits to repository default branch.
+- This is a focused MVP, not yet an autonomous coding agent: model chat is not yet provided repository context automatically. Use the editor to fetch/save file content.
