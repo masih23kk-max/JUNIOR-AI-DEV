@@ -6,7 +6,11 @@ Requires Python 3.8+. Copy `.env.example` to `.env`, add your provider key and G
 ## Provider API keys
 Configure at least one server environment key: `JUNIOR_CLOD_API_KEY`, `JUNIOR_OPENROUTER_API_KEY`, `JUNIOR_ZAI_API_KEY`, `JUNIOR_AXFORGE_API_KEY`, `JUNIOR_CLOUDFLARE_API_TOKEN` + `JUNIOR_CLOUDFLARE_ACCOUNT_ID`, `JUNIOR_GEMINI_API_KEY`, or `JUNIOR_GROQ_API_KEY`. OVHcloud AI Endpoints also provides an anonymous EU endpoint that requires no key. Optional model overrides use the matching `JUNIOR_*_MODEL` variable. Verify provider models, limits, and terms: free offerings change over time. The built-in catalog currently includes CLōD, OpenRouter, Z.AI, AxForge, Cloudflare Workers AI, OVHcloud AI Endpoints, Gemini, and Groq. Automatic fallback tries OVHcloud first, then CLōD/OpenRouter/Z.AI/AxForge/Cloudflare/Gemini, with Groq as a later fallback. The free list notes that AxForge requires a card check (not charged), and Gemini free-tier quota/terms vary by region and account. Catalog: https://github.com/mnfst/awesome-free-llm-apis.
 
-OVHcloud AI Endpoints offers a no-key anonymous tier with a low request rate, hosted in EU data centers. Cloudflare Workers AI needs an Account ID and an API token; its free daily allowance is shared across models and requests above the free limit are refused rather than billed.\n\nAxForge model default uses the provider's published model ID `qwen3.8-27b-nvfp4`. The upstream free-API catalog lists AxForge's free allowance after a card check; verify the live terms before enabling.\n\nGemini model default uses `gemini-3.5-flash-lite`; Google recommends this newer option for new projects instead of the legacy 2.5 Flash-Lite model.
+OVHcloud AI Endpoints offers a no-key anonymous tier with a low request rate, hosted in EU data centers. Cloudflare Workers AI needs an Account ID and an API token; its free daily allowance is shared across models and requests above the free limit are refused rather than billed. Google says Gemini API free tier is available to EEA developers, but its terms require paid services when an API client is made available to users in the EEA, UK, or Switzerland; check these terms before sharing or deploying a Gemini-enabled client.
+
+AxForge model default uses the provider's published model ID `qwen3.8-27b-nvfp4`. The upstream free-API catalog lists AxForge's free allowance after a card check; verify the live terms before enabling.
+
+Gemini model default uses `gemini-3.5-flash-lite`; Google recommends this newer option for new projects instead of the legacy 2.5 Flash-Lite model.
 
 ## GitHub connection (required for repository editor)
 1. Create a GitHub fine-grained personal access token in your own account, limited to selected repositories.
@@ -14,7 +18,9 @@ OVHcloud AI Endpoints offers a no-key anonymous tier with a low request rate, ho
 3. Set the token as `JUNIOR_GITHUB_TOKEN` in the local `.env` file. Never place it in frontend files or commit it to this repo; `.env` is excluded by `.gitignore`.
 4. Restart the server. In UI choose **مدیریت GitHub**, select a repository, browse folders and files in the repository browser or enter a file path (e.g. `README.md`), load, edit, then click save. The UI confirms before committing.
 
-The repository editor includes a folder/file browser. Choose a repository and branch, open folders, and click a file to load it into the editor.\n\n## Chat with repository context
+The repository editor includes a folder/file browser. Choose a repository and branch, open folders, and click a file to load it into the editor.
+
+## Chat with repository context
 In the assistant workspace, load repositories, choose a repo and branch, and enter a file path. The file is read server-side and supplied to the model as untrusted context (up to 60,000 characters). The model can explain and propose changes. In the GitHub editor, enter an edit instruction and generate a full-file draft. Review or restore the original text, then save explicitly after the confirmation prompt; generating a draft never commits automatically.
 
 ## AI-assisted file edits
