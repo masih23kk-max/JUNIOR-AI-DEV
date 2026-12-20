@@ -24,6 +24,13 @@ class WebApiHelperTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             app.github_directory_entries("owner/repo", "../private")
 
+    def test_builds_unified_edit_diff(self):
+        diff = app.build_edit_diff("old value\\n", "new value\\n", "sample.py")
+        self.assertIn("--- sample.py", diff)
+        self.assertIn("+++ sample.py (Junior draft)", diff)
+        self.assertIn("-old value", diff)
+        self.assertIn("+new value", diff)
+
     def test_parses_plain_and_fenced_edit_json(self):
         summary, content = app.parse_edit_proposal('{"summary":"Fixed bug","content":"print(1)"}')
         self.assertEqual(summary, "Fixed bug")
