@@ -12,7 +12,10 @@ Configure at least one server environment key: `JUNIOR_GROQ_API_KEY`, `JUNIOR_CL
 3. Set the token as server environment variable `JUNIOR_GITHUB_TOKEN`. Never place it in frontend files or commit it to this repo.
 4. Restart the server. In UI choose **مدیریت GitHub**, select a repository, enter a file path (e.g. `README.md`), load, edit, then click save. The UI confirms before committing.
 
-## Chat with repository context\nIn the assistant workspace, load repositories, choose a repo and branch, and enter a file path. The file is read server-side and supplied to the model as untrusted context (up to 60,000 characters). The model can explain and propose changes, while actual commits still require the separate GitHub editor save confirmation.\n\n## Security limitations
+## Chat with repository context
+In the assistant workspace, load repositories, choose a repo and branch, and enter a file path. The file is read server-side and supplied to the model as untrusted context (up to 60,000 characters). The model can explain and propose changes, while actual commits still require the separate GitHub editor save confirmation.
+
+## Security limitations
 - Server binds to localhost only; do not expose publicly as-is.
 - GitHub token is server-side; UI does not receive it. It grants write access to selected repos, so restrict its scope and revoke it when no longer needed.
 - No user authentication, request rate limiting, history persistence, multi-user isolation, or automated code execution currently.
