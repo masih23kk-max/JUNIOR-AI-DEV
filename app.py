@@ -91,7 +91,7 @@ PROVIDERS = {
     "clod": {"base_url": "https://api.clod.io/v1", "model_env": "JUNIOR_CLOD_MODEL", "key_env": "JUNIOR_CLOD_API_KEY", "default_model": "clod/trinity-mini"},
     "gemini": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "model_env": "JUNIOR_GEMINI_MODEL", "key_env": "JUNIOR_GEMINI_API_KEY", "default_model": "gemini-3.5-flash-lite"},
     "zai": {"base_url": "https://open.bigmodel.cn/api/paas/v4", "model_env": "JUNIOR_ZAI_MODEL", "key_env": "JUNIOR_ZAI_API_KEY", "default_model": "glm-4.7-flash"},
-    "axforge": {"base_url": "https://api.axforge.ai/v1", "model_env": "JUNIOR_AXFORGE_MODEL", "key_env": "JUNIOR_AXFORGE_API_KEY", "default_model": "qwen3.8-27b"},
+    "axforge": {"base_url": "https://api.axforge.ai/v1", "model_env": "JUNIOR_AXFORGE_MODEL", "key_env": "JUNIOR_AXFORGE_API_KEY", "default_model": "qwen3.8-27b-nvfp4"},
 }
 
 def github_request(path, method="GET", payload=None):
