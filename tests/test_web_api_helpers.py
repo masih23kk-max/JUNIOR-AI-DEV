@@ -1,4 +1,5 @@
 import base64
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -100,6 +101,38 @@ class WebApiHelperTests(unittest.TestCase):
         }
         with self.assertRaises(ValueError):
             app.github_file_text("owner/repo", "large.txt", max_chars=5)
+
+
+    def test_loads_matching_project_profile_case_insensitively(self):
+        import tempfile
+        from pathlib import Path
+
+        profile_data = {
+            "profiles": [{
+                "id": "sample", "name": "Sample Project",
+                "repository": "Owner/Repo", "purpose": "Sample purpose",
+                "guardrails": ["Keep changes scoped."],
+                "workflow": ["Run tests."]
+            }]
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "profiles.json"
+            path.write_text(json.dumps(profile_data), encoding="utf-8")
+            profile = app.load_project_profile("owner/repo", path)
+        self.assertEqual(profile["name"], "Sample Project")
+        self.assertIn("Keep changes scoped.", app.format_project_profile(profile))
+
+    def test_unknown_project_has_no_profile(self):
+        self.assertIsNone(app.load_project_profile("owner/unknown"))
+
+    def test_chat_and_edit_share_the_same_provider_fallback_order(self):
+        order = app.provider_order("auto")
+        self.assertEqual(order[0], "ovhcloud")
+        self.assertIn("cloudflare", order)
+        self.assertIn("groq", order)
+        selected = app.provider_order("gemini")
+        self.assertEqual(selected[0], "gemini")
+        self.assertEqual(len(selected), len(set(selected)))
 
 
 if __name__ == "__main__":

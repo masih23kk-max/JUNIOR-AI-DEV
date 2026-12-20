@@ -22,7 +22,8 @@
 - [x] Avoid paid API dependencies by default
 
 ## Phase 4 — Reliable multi-project workflow
-- [ ] Project-specific instructions and stacks
+- [x] Apply owner-maintained project guardrails automatically in chat and AI edit requests
+- [ ] Verify and document technology stacks per project
 - [ ] Regression checks and risk notes per project
 - [x] Document secrets and permissions handling
 - [ ] Measure which tasks can be automated reliably

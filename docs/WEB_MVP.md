@@ -32,3 +32,8 @@ After loading a text file in the GitHub editor, enter an instruction and select 
 - No user authentication, request rate limiting, history persistence, multi-user isolation, or automated code execution currently.
 - File read/write currently supports text files up to about 1 MB; save uses GitHub contents API and commits to the selected branch. Save checks the GitHub blob SHA captured when the file was loaded and refuses stale writes with a reload warning.
 - Chat context: in the assistant workspace, load repositories, select a repository and branch, then enter a file path (for example `app.py`). The selected text file is fetched server-side and included as untrusted context for that chat request. The model can analyze it and suggest edits; changes are still saved explicitly through the GitHub editor with a confirmation.
+
+
+## Project-specific assistant guidance
+
+When a registered repository is selected in the chat context, Junior automatically loads its owner-maintained guidance from `config/project_profiles.json`. The current profiles cover MLBB, POODINEH_SCHOOL, and Tropical Fruit Platform. The file path is optional: selecting a repository alone is enough to apply its project purpose, guardrails, and preferred workflow. When a file path is also selected, that file is added as untrusted code/data context. The same project profile is automatically applied to AI edit drafts based on the target repository. Projects without a profile continue to use the general coding instructions.

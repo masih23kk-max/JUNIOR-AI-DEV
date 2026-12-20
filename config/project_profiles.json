@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "description": "Owner-authored project guidance. Profiles are injected only when the matching repository is selected.",
+  "profiles": [
+    {
+      "id": "mlbb",
+      "name": "MLBB",
+      "repository": "masih23kk-max/MLBB",
+      "purpose": "Multi-group Telegram GUARD and PLAYER bots with a subscription-based service and an owner control panel.",
+      "guardrails": [
+        "Preserve the product boundaries between the owner admin panel, purchase/store bot, GUARD bot, and PLAYER bot.",
+        "Treat GUARD free/paid access and PLAYER paid-only access as explicit product rules; never unlock PLAYER execution before subscription approval.",
+        "Restrict activation commands to the owner's main account or operators explicitly authorized through the owner panel; ordinary group admins must not activate bots.",
+        "Keep multi-group and subscription isolation in mind and avoid regressions to existing group behavior."
+      ],
+      "workflow": [
+        "Inspect existing commands, handlers, permissions, and storage before changing behavior.",
+        "Prefer incremental, backward-compatible changes with tests for permissions and subscription boundaries."
+      ]
+    },
+    {
+      "id": "poodineh-school",
+      "name": "POODINEH_SCHOOL",
+      "repository": "masih23kk-max/POODINEH_SCHOOL",
+      "purpose": "A school platform for one Iranian public middle school, serving grades 7, 8, and 9.",
+      "guardrails": [
+        "Keep the first delivery focused on reliable day-to-day school operations rather than advanced features.",
+        "Preserve the student, teacher, parent, and admin roles, and do not assume hidden or privileged access is available to ordinary users.",
+        "Do not revive obsolete project folders or database names; inspect the current repository and schema before making changes.",
+        "Do not implement deferred exam functionality unless it is explicitly part of the current task."
+      ],
+      "workflow": [
+        "Verify the current PHP/runtime compatibility and database schema before selecting an implementation.",
+        "Prefer beginner-friendly setup steps and changes that can be handed over to school staff."
+      ]
+    },
+    {
+      "id": "tropical-fruit-platform",
+      "name": "Tropical Fruit Platform",
+      "repository": "masih23kk-max/tropical-fruit-platform",
+      "purpose": "A subscription-based, multi-store, white-label fruit-arrangement ordering experience for in-store kiosks and QR web apps.",
+      "guardrails": [
+        "Keep each store's identity, logo, theme, catalog, and customer-facing experience under that store's own branding.",
+        "Store managers control which products, options, promotions, and services are enabled; recommendations must never surface disabled items.",
+        "Keep the order flow centered on container selection, basic fruit, arrangement categories, and decoration.",
+        "Recalculate the total immediately after every selection and keep the running total visible.",
+        "Preserve both kiosk and QR web ordering flows when changing shared functionality."
+      ],
+      "workflow": [
+        "Inspect the current UI and implementation before changing visual structure; preserve the approved Tropical Modern design direction.",
+        "Test store isolation, enabled/disabled options, price recalculation, and both ordering surfaces for relevant changes."
+      ]
+    }
+  ]
+}
