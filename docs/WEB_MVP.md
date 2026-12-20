@@ -12,9 +12,9 @@ Configure at least one server environment key: `JUNIOR_GROQ_API_KEY`, `JUNIOR_CL
 3. Set the token as server environment variable `JUNIOR_GITHUB_TOKEN`. Never place it in frontend files or commit it to this repo.
 4. Restart the server. In UI choose **مدیریت GitHub**, select a repository, enter a file path (e.g. `README.md`), load, edit, then click save. The UI confirms before committing.
 
-## Security limitations
+## Chat with repository context\nIn the assistant workspace, load repositories, choose a repo and branch, and enter a file path. The file is read server-side and supplied to the model as untrusted context (up to 60,000 characters). The model can explain and propose changes, while actual commits still require the separate GitHub editor save confirmation.\n\n## Security limitations
 - Server binds to localhost only; do not expose publicly as-is.
 - GitHub token is server-side; UI does not receive it. It grants write access to selected repos, so restrict its scope and revoke it when no longer needed.
 - No user authentication, request rate limiting, history persistence, multi-user isolation, or automated code execution currently.
 - File read/write currently supports text files up to about 1 MB; save uses GitHub contents API and commits to repository default branch.
-- This is a focused MVP, not yet an autonomous coding agent: model chat is not yet provided repository context automatically. Use the editor to fetch/save file content.
+- Chat context: in the assistant workspace, load repositories, select a repository and branch, then enter a file path (for example `app.py`). The selected text file is fetched server-side and included as untrusted context for that chat request. The model can analyze it and suggest edits; changes are still saved explicitly through the GitHub editor with a confirmation.
