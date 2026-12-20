@@ -36,6 +36,31 @@ GH_TOKEN = os.getenv("JUNIOR_GITHUB_TOKEN", "")
 GH_API = "https://api.github.com"
 MAX_CONTEXT_CHARS = 60000
 
+def provider_is_configured(name, provider):
+    if provider.get("auth_required", True):
+        if provider.get("account_env") and not os.getenv(provider["account_env"]):
+            return False
+        key_env = provider.get("key_env")
+        return bool(os.getenv(key_env)) if key_env else False
+    return True
+
+
+def provider_base_url(name, provider):
+    if provider.get("account_env"):
+        account_id = os.getenv(provider["account_env"], "").strip()
+        if not account_id:
+            return None
+        return "https://api.cloudflare.com/client/v4/accounts/" + urllib.parse.quote(account_id, safe="") + "/ai/v1"
+    return provider["base_url"]
+
+
+def provider_headers(provider, key):
+    headers = {"Content-Type": "application/json"}
+    if key:
+        headers["Authorization"] = "Bearer " + key
+    return headers
+
+
 def validate_repo_path(repo, file_path):
     if not isinstance(repo, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise ValueError("Repository must use owner/name format")
@@ -132,6 +157,8 @@ PROVIDERS = {
     "gemini": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "model_env": "JUNIOR_GEMINI_MODEL", "key_env": "JUNIOR_GEMINI_API_KEY", "default_model": "gemini-3.5-flash-lite"},
     "zai": {"base_url": "https://open.bigmodel.cn/api/paas/v4", "model_env": "JUNIOR_ZAI_MODEL", "key_env": "JUNIOR_ZAI_API_KEY", "default_model": "glm-4.7-flash"},
     "axforge": {"base_url": "https://api.axforge.ai/v1", "model_env": "JUNIOR_AXFORGE_MODEL", "key_env": "JUNIOR_AXFORGE_API_KEY", "default_model": "qwen3.8-27b-nvfp4"},
+    "ovhcloud": {"base_url": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", "model_env": "JUNIOR_OVHCLOUD_MODEL", "key_env": None, "default_model": "gpt-oss-20b", "auth_required": False},
+    "cloudflare": {"base_url": "", "model_env": "JUNIOR_CLOUDFLARE_MODEL", "key_env": "JUNIOR_CLOUDFLARE_API_TOKEN", "account_env": "JUNIOR_CLOUDFLARE_ACCOUNT_ID", "default_model": "@cf/openai/gpt-oss-120b"},
 }
 
 def github_request(path, method="GET", payload=None):
@@ -161,7 +188,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed=urllib.parse.urlparse(self.path); path=parsed.path
         if path == "/api/status":
-            states = {name: {"configured": bool(os.getenv(p["key_env"])), "model": os.getenv(p["model_env"], p["default_model"])} for name,p in PROVIDERS.items()}
+            states = {name: {"configured": provider_is_configured(name,p), "model": os.getenv(p["model_env"], p["default_model"])} for name,p in PROVIDERS.items()}
             return self.send_json(200, {"providers": states, "github_configured": bool(GH_TOKEN)})
         if path == "/api/repos":
             try:
@@ -230,19 +257,23 @@ class Handler(BaseHTTPRequestHandler):
                     {"role":"user","content":"Repository: "+repo+"\nBranch: "+(branch or "default branch")+"\nFile: "+file_path+"\nRequested change:\n"+instruction+"\nCurrent complete file:\n--- BEGIN FILE ---\n"+current_content+"\n--- END FILE ---"}
                 ]
                 preferred=data.get("provider","auto")
-                order=([preferred] if preferred in PROVIDERS else []) + [x for x in ("clod","openrouter","zai","axforge","gemini","groq") if x != preferred]
+                order=([preferred] if preferred in PROVIDERS else []) + [x for x in ("ovhcloud","clod","openrouter","zai","axforge","cloudflare","gemini","groq") if x != preferred]
                 failures=[]
                 answer=None
                 used_provider=None
                 used_model=None
                 for name in order:
                     p=PROVIDERS[name]
-                    key=os.getenv(p["key_env"])
-                    if not key:
+                    key=os.getenv(p["key_env"],"") if p.get("key_env") else ""
+                    if p.get("auth_required",True) and not key:
+                        continue
+                    base_url=provider_base_url(name,p)
+                    if not base_url:
+                        failures.append(name+": missing account ID")
                         continue
                     model=os.getenv(p["model_env"],p["default_model"])
                     payload={"model":model,"messages":edit_messages,"temperature":0.1}
-                    req=urllib.request.Request(p["base_url"]+"/chat/completions",data=json.dumps(payload).encode(),headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"},method="POST")
+                    req=urllib.request.Request(base_url+"/chat/completions",data=json.dumps(payload).encode(),headers=provider_headers(p,key),method="POST")
                     try:
                         with urllib.request.urlopen(req,timeout=90) as resp:
                             result=json.loads(resp.read())
@@ -298,10 +329,15 @@ class Handler(BaseHTTPRequestHandler):
             order=([preferred] if preferred in PROVIDERS else []) + [x for x in ("clod","openrouter","zai","axforge","gemini","groq") if x != preferred]
             failures=[]
             for name in order:
-                p=PROVIDERS[name]; key=os.getenv(p["key_env"])
-                if not key: continue
+                p=PROVIDERS[name]
+                key=os.getenv(p["key_env"],"") if p.get("key_env") else ""
+                if p.get("auth_required",True) and not key: continue
+                base_url=provider_base_url(name,p)
+                if not base_url:
+                    failures.append(name+": missing account ID")
+                    continue
                 payload={"model":os.getenv(p["model_env"],p["default_model"]),"messages":messages,"temperature":0.2}
-                req=urllib.request.Request(p["base_url"]+"/chat/completions",data=json.dumps(payload).encode(),headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"},method="POST")
+                req=urllib.request.Request(base_url+"/chat/completions",data=json.dumps(payload).encode(),headers=provider_headers(p,key),method="POST")
                 try:
                     with urllib.request.urlopen(req,timeout=60) as resp: result=json.loads(resp.read())
                     answer=result["choices"][0]["message"]["content"]
