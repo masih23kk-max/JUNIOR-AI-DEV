@@ -5,9 +5,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 
-def load_env_file(path):
-    """Load simple KEY=VALUE pairs from a local .env file without overriding shell values."""
+def load_env_file(path, environ=None):
+    """Load simple KEY=VALUE pairs without overriding values already in the target environment."""
     env_path = Path(path)
+    target = os.environ if environ is None else environ
     if not env_path.is_file():
         return
     for raw_line in env_path.read_text(encoding="utf-8").splitlines():
@@ -21,13 +22,13 @@ def load_env_file(path):
         name, value = line.split("=", 1)
         name = name.strip()
         value = value.strip()
-        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) or name in os.environ:
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) or name in target:
             continue
         if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
             value = value[1:-1]
         elif " #" in value:
             value = value.split(" #", 1)[0].rstrip()
-        os.environ[name] = value
+        target[name] = value
 
 
 load_env_file(ROOT / ".env")
