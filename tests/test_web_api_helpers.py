@@ -24,6 +24,23 @@ class WebApiHelperTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             app.github_directory_entries("owner/repo", "../private")
 
+    def test_ovhcloud_is_configured_without_api_key(self):
+        provider = app.PROVIDERS["ovhcloud"]
+        self.assertTrue(app.provider_is_configured("ovhcloud", provider))
+        self.assertEqual(app.provider_headers(provider, {}), {"Content-Type": "application/json"})
+
+    def test_cloudflare_requires_account_and_key(self):
+        from unittest.mock import patch
+        provider = app.PROVIDERS["cloudflare"]
+        with patch.dict("os.environ", {"JUNIOR_CLOUDFLARE_API_TOKEN": "test-key"}, clear=False):
+            import os
+            os.environ.pop("JUNIOR_CLOUDFLARE_ACCOUNT_ID", None)
+            self.assertFalse(app.provider_is_configured("cloudflare", provider))
+            os.environ["JUNIOR_CLOUDFLARE_ACCOUNT_ID"] = "account-id"
+            self.assertTrue(app.provider_is_configured("cloudflare", provider))
+            self.assertIn("/accounts/account-id/ai/v1", app.provider_base_url("cloudflare", provider))
+            os.environ.pop("JUNIOR_CLOUDFLARE_ACCOUNT_ID", None)
+
     def test_load_env_file_does_not_override_shell_values(self):
         import os
         import tempfile
