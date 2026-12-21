@@ -217,10 +217,10 @@ class WebApiHelperTests(unittest.TestCase):
     def test_content_length_validation(self):
         self.assertEqual(app.validate_content_length("0"), 0)
         self.assertEqual(app.validate_content_length("1500000"), 1500000)
-        for value in ("-1", "abc", "1500001", None):
-            with self.assertRaises(ValueError):
-                app.validate_content_length(value)
-
+        for value in ("-1", "+1", " 1", "1 ", "abc", "1500001", None, 1):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    app.validate_content_length(value)
     def test_json_body_must_be_object(self):
         self.assertEqual(app.parse_json_object(b'{"x":1}'), {"x": 1})
         for raw in (b'[]', b'"text"', b'null', b'{bad json'):
