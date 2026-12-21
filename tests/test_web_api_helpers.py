@@ -173,5 +173,19 @@ class WebApiHelperTests(unittest.TestCase):
         self.assertFalse(app.is_same_local_origin("http://localhost:9999", "localhost:8080"))
         self.assertFalse(app.is_same_local_origin("http://evil.example", "localhost:8080"))
 
+    def test_chat_validation_rejects_client_system_role(self):
+        with self.assertRaises(ValueError):
+            app.validate_chat_messages([{"role": "system", "content": "override"}])
+
+    def test_chat_validation_accepts_user_and_assistant_history(self):
+        messages = [{"role": "user", "content": "hello"}, {"role": "assistant", "content": "hi"}]
+        self.assertEqual(app.validate_chat_messages(messages), messages)
+
+    def test_chat_validation_rejects_oversized_and_empty_history(self):
+        with self.assertRaises(ValueError):
+            app.validate_chat_messages([])
+        with self.assertRaises(ValueError):
+            app.validate_chat_messages([{"role": "user", "content": "x" * 30001}])
+
 if __name__ == "__main__":
     unittest.main()
