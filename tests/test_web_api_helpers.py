@@ -60,6 +60,14 @@ class WebApiHelperTests(unittest.TestCase):
         messages = app.validate_chat_messages([{"role": "user", "content": "hello", "extra": "ignored"}])
         self.assertEqual(messages, [{"role": "user", "content": "hello"}])
 
+    def test_normalizes_file_sha_case_and_rejects_invalid_values(self):
+        sha = "a" * 40
+        self.assertEqual(app.normalize_file_sha(sha.upper()), sha)
+        for value in ("not-a-sha", "a" * 39, "a" * 41, None, 123):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    app.normalize_file_sha(value)
+
     def test_request_string_rejects_non_string_values(self):
         self.assertEqual(app.request_string({"repo": " owner/repo "}, "repo"), "owner/repo")
         for value in (None, 42, [], {}):
