@@ -2,7 +2,7 @@
 import json, os, re, base64, difflib, urllib.request, urllib.error, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-import threading
+import tempfile
 
 ROOT = Path(__file__).parent
 
@@ -41,11 +41,39 @@ GH_API = "https://api.github.com"
 GH_CLIENT_ID = "Iv23liqCOn0wxfe4VxW8"
 DEVICE_FLOW_PATH = ROOT / ".junior_device_flow.json"
 DEVICE_FLOW = {"device_code": None, "expires_at": 0, "interval": 5}
-DEVICE_FLOW_LOCK = threading.Lock()
+
+def atomic_write_private(path, content):
+    """Write sensitive local state atomically and restrict permissions where supported."""
+    destination = Path(path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temp_name = None
+    try:
+        with tempfile.NamedTemporaryFile(
+                mode="w", encoding="utf-8", newline="",
+                dir=str(destination.parent), prefix=".junior-tmp-", delete=False) as handle:
+            temp_name = handle.name
+            handle.write(content)
+        try:
+            os.chmod(temp_name, 0o600)
+        except OSError:
+            pass
+        os.replace(temp_name, str(destination))
+        temp_name = None
+        try:
+            os.chmod(destination, 0o600)
+        except OSError:
+            pass
+    finally:
+        if temp_name:
+            try:
+                os.unlink(temp_name)
+            except OSError:
+                pass
+
 
 def save_device_flow():
     try:
-        DEVICE_FLOW_PATH.write_text(json.dumps(DEVICE_FLOW), encoding="utf-8")
+        atomic_write_private(DEVICE_FLOW_PATH, json.dumps(DEVICE_FLOW))
     except Exception:
         pass
 
@@ -85,7 +113,7 @@ def persist_github_token(token):
             if not found: output.append(replacement); found = True
         else: output.append(line)
     if not found: output.append(replacement)
-    env_path.write_text("\n".join(output) + "\n", encoding="utf-8")
+    atomic_write_private(env_path, "\n".join(output) + "\n")
     os.environ["JUNIOR_GITHUB_TOKEN"] = token
     global GH_TOKEN
     GH_TOKEN = token
