@@ -709,7 +709,7 @@ class Handler(BaseHTTPRequestHandler):
                 context_prompt += "\n\n" + "\n\n".join(context_sections)
             safe_messages.insert(0, {"role": "system", "content": context_prompt})
             messages=safe_messages
-            preferred=data.get("provider","auto")
+            # Use the validated provider field parsed above; do not re-read raw JSON.
             order=provider_order(preferred)
             failures=[]
             for name in order:
