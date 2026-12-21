@@ -42,6 +42,13 @@ class WebApiHelperTests(unittest.TestCase):
             self.assertIn("/accounts/account-id/ai/v1", app.provider_base_url("cloudflare", provider))
             os.environ.pop("JUNIOR_CLOUDFLARE_ACCOUNT_ID", None)
 
+    def test_request_string_rejects_non_string_values(self):
+        self.assertEqual(app.request_string({"repo": " owner/repo "}, "repo"), "owner/repo")
+        for value in (None, 42, [], {}):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    app.request_string({"repo": value}, "repo")
+
     def test_load_env_file_does_not_override_shell_values(self):
         import tempfile
         from pathlib import Path
