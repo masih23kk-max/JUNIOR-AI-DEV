@@ -301,6 +301,8 @@ def parse_edit_proposal(answer):
     proposal = json.loads(cleaned)
     if not isinstance(proposal, dict):
         raise ValueError("Proposal must be a JSON object")
+    if set(proposal) != {"summary", "content"}:
+        raise ValueError("Proposal must contain exactly summary and content fields")
     summary = proposal.get("summary")
     content = proposal.get("content")
     if not isinstance(summary, str) or not isinstance(content, str) or not content.strip():
