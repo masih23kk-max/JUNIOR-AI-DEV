@@ -660,9 +660,13 @@ class Handler(BaseHTTPRequestHandler):
                 safe_messages = validate_chat_messages(messages)
             except ValueError as e:
                 return self.send_json(400, {"error": str(e)})
-            repo=data.get("repo","").strip()
-            file_path=data.get("path","").strip()
-            branch=data.get("branch","").strip() or None
+            try:
+                repo=request_string(data, "repo")
+                file_path=request_string(data, "path")
+                branch=request_string(data, "branch") or None
+                preferred=request_string(data, "provider", "auto") or "auto"
+            except ValueError as e:
+                return self.send_json(400, {"error": str(e)})
             if file_path and not repo:
                 return self.send_json(400,{"error":"Choose a repository when selecting a file for code context"})
             if repo and not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
