@@ -38,3 +38,5 @@
 .health-card .health-risks{color:#ffc79b}
 .health-empty{color:var(--muted);padding:24px;border:1px dashed var(--border);border-radius:14px}
 @media(max-width:720px){.health-grid{grid-template-columns:1fr}.health-card{padding:15px}}
+
+.github-auth-box{margin:16px 0;padding:14px;background:#171523;border:1px solid var(--border);border-radius:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.github-auth-box button{background:linear-gradient(135deg,var(--purple),var(--green));border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;color:#171321;cursor:pointer}.github-auth-box button:disabled{opacity:.55}.github-auth-box a{color:var(--blue)}.github-auth-box #githubDeviceInstructions{flex-basis:100%;line-height:1.8}.github-auth-box #githubDeviceInstructions p{margin:7px 0}
