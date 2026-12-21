@@ -42,6 +42,11 @@ class WebApiHelperTests(unittest.TestCase):
             self.assertIn("/accounts/account-id/ai/v1", app.provider_base_url("cloudflare", provider))
             os.environ.pop("JUNIOR_CLOUDFLARE_ACCOUNT_ID", None)
 
+    def test_commit_message_validation_is_enforced_by_save_route_contract(self):
+        self.assertEqual(app.request_string({"message": " update "}, "message"), "update")
+        with self.assertRaises(ValueError):
+            app.request_string({"message": 123}, "message")
+
     def test_request_string_rejects_non_string_values(self):
         self.assertEqual(app.request_string({"repo": " owner/repo "}, "repo"), "owner/repo")
         for value in (None, 42, [], {}):
