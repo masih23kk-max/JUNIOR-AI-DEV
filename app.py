@@ -210,10 +210,11 @@ MAX_CONTEXT_CHARS = 60000
 
 def provider_is_configured(name, provider):
     if provider.get("auth_required", True):
-        if provider.get("account_env") and not os.getenv(provider["account_env"]):
+        account_env = provider.get("account_env")
+        if account_env and not os.getenv(account_env, "").strip():
             return False
         key_env = provider.get("key_env")
-        return bool(os.getenv(key_env)) if key_env else False
+        return bool(os.getenv(key_env, "").strip()) if key_env else False
     return True
 
 
