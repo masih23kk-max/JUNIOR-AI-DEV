@@ -38,7 +38,24 @@ GH_API = "https://api.github.com"
 
 # GitHub App Device Flow (public Client ID; no client secret is embedded).
 GH_CLIENT_ID = "Iv23liqCOn0wxfe4VxW8"
+DEVICE_FLOW_PATH = ROOT / ".junior_device_flow.json"
 DEVICE_FLOW = {"device_code": None, "expires_at": 0, "interval": 5}
+
+def save_device_flow():
+    try:
+        DEVICE_FLOW_PATH.write_text(json.dumps(DEVICE_FLOW), encoding="utf-8")
+    except Exception:
+        pass
+
+def restore_device_flow():
+    try:
+        saved = json.loads(DEVICE_FLOW_PATH.read_text(encoding="utf-8"))
+        if isinstance(saved, dict) and saved.get("device_code") and saved.get("expires_at", 0) > __import__("time").time():
+            DEVICE_FLOW.update(saved)
+    except Exception:
+        pass
+
+restore_device_flow()
 
 def github_device_request(url, payload):
     data = json.dumps(payload).encode("utf-8")
@@ -392,7 +409,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json(502, {"error": result.get("error_description", "Could not start GitHub device authorization")})
                 DEVICE_FLOW["device_code"] = result["device_code"]
                 DEVICE_FLOW["expires_at"] = __import__("time").time() + int(result.get("expires_in", 900))
-                DEVICE_FLOW["interval"] = max(5, int(result.get("interval", 5)))
+                DEVICE_FLOW["interval"] = max(5, int(result.get("interval", 5)))\n                save_device_flow()
                 return self.send_json(200, {"user_code": result["user_code"], "verification_uri": result.get("verification_uri", "https://github.com/login/device"), "interval": DEVICE_FLOW["interval"], "expires_in": int(result.get("expires_in", 900))})
             if self.path == "/api/github/device/poll":
                 device_code = data.get("device_code", "")
