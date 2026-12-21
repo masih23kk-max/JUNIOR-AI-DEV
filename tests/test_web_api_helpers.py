@@ -286,7 +286,7 @@ class WebApiHelperTests(unittest.TestCase):
                 urllib.request.urlopen(malformed_save, timeout=3)
             self.assertEqual(malformed.exception.code, 400)
 
-            for bad_sha in (123, "not-a-sha"):
+            for bad_sha in (123, "not-a-sha", ""):
                 invalid_sha_save = urllib.request.Request(
                     base + "/api/file",
                     data=json.dumps({"repo": "owner/repo", "path": "README.md", "content": "x", "message": "update", "sha": bad_sha}).encode("utf-8"),
