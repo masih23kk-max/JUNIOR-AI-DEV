@@ -37,7 +37,10 @@ class WebApiHelperTests(unittest.TestCase):
             import os
             os.environ.pop("JUNIOR_CLOUDFLARE_ACCOUNT_ID", None)
             self.assertFalse(app.provider_is_configured("cloudflare", provider))
+            os.environ["JUNIOR_CLOUDFLARE_ACCOUNT_ID"] = "   "
+            self.assertFalse(app.provider_is_configured("cloudflare", provider))
             os.environ["JUNIOR_CLOUDFLARE_ACCOUNT_ID"] = "account-id"
+            os.environ["JUNIOR_CLOUDFLARE_API_TOKEN"] = "  test-key  "
             self.assertTrue(app.provider_is_configured("cloudflare", provider))
             self.assertIn("/accounts/account-id/ai/v1", app.provider_base_url("cloudflare", provider))
             os.environ.pop("JUNIOR_CLOUDFLARE_ACCOUNT_ID", None)
