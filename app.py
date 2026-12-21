@@ -372,6 +372,13 @@ def latest_workflow_summary(runs):
     return {key: latest.get(key) for key in fields}
 
 
+def normalize_file_sha(value):
+    """Validate and normalize a Git blob SHA for case-insensitive comparison."""
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", value):
+        raise ValueError("File SHA must be a 40-character hexadecimal value")
+    return value.lower()
+
+
 def request_string(data, key, default=""):
     """Read a request field as trimmed text; reject unexpected JSON types."""
     value = data.get(key, default)
@@ -590,8 +597,11 @@ class Handler(BaseHTTPRequestHandler):
                     expected_sha=request_string(data, "sha")
                 except ValueError as e:
                     return self.send_json(400, {"error": str(e)})
-                if expected_sha and not re.fullmatch(r"[0-9a-fA-F]{40}", expected_sha):
-                    return self.send_json(400, {"error":"File SHA must be a 40-character hexadecimal value"})
+                if expected_sha:
+                    try:
+                        expected_sha = normalize_file_sha(expected_sha)
+                    except ValueError as e:
+                        return self.send_json(400, {"error": str(e)})
                 encoded=base64.b64encode(content.encode()).decode()
                 api_path="/repos/"+repo+"/contents/"+urllib.parse.quote(file_path,safe="/")
                 read_path=api_path+("?"+urllib.parse.urlencode({"ref":branch}) if branch else "")
