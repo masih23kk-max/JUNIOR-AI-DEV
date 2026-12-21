@@ -34,7 +34,19 @@ def load_env_file(path, environ=None):
 
 
 load_env_file(ROOT / ".env")
-PORT = int(os.getenv("JUNIOR_PORT", "8080"))
+
+def parse_port(value):
+    """Validate the configured local HTTP port."""
+    try:
+        port = int(value)
+    except (TypeError, ValueError):
+        raise ValueError("JUNIOR_PORT must be an integer between 1 and 65535")
+    if not 1 <= port <= 65535:
+        raise ValueError("JUNIOR_PORT must be an integer between 1 and 65535")
+    return port
+
+
+PORT = parse_port(os.getenv("JUNIOR_PORT", "8080"))
 GH_TOKEN = os.getenv("JUNIOR_GITHUB_TOKEN", "")
 GH_API = "https://api.github.com"
 
