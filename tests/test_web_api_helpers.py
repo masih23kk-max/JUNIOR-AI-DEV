@@ -187,5 +187,18 @@ class WebApiHelperTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             app.validate_chat_messages([{"role": "user", "content": "x" * 30001}])
 
+    def test_content_length_validation(self):
+        self.assertEqual(app.validate_content_length("0"), 0)
+        self.assertEqual(app.validate_content_length("1500000"), 1500000)
+        for value in ("-1", "abc", "1500001", None):
+            with self.assertRaises(ValueError):
+                app.validate_content_length(value)
+
+    def test_json_body_must_be_object(self):
+        self.assertEqual(app.parse_json_object(b'{"x":1}'), {"x": 1})
+        for raw in (b'[]', b'"text"', b'null', b'{bad json'):
+            with self.assertRaises(ValueError):
+                app.parse_json_object(raw)
+
 if __name__ == "__main__":
     unittest.main()
