@@ -226,6 +226,9 @@ def provider_base_url(name, provider):
 
 def provider_headers(provider, key):
     headers = {"Content-Type": "application/json"}
+    # Some catalog-listed keyless gateways require a fixed anonymous bearer token.
+    if not key:
+        key = provider.get("anonymous_key", "")
     if key:
         headers["Authorization"] = "Bearer " + key
     return headers
@@ -426,10 +429,11 @@ PROVIDERS = {
     "zai": {"base_url": "https://open.bigmodel.cn/api/paas/v4", "model_env": "JUNIOR_ZAI_MODEL", "key_env": "JUNIOR_ZAI_API_KEY", "default_model": "glm-4.7-flash"},
     "axforge": {"base_url": "https://api.axforge.ai/v1", "model_env": "JUNIOR_AXFORGE_MODEL", "key_env": "JUNIOR_AXFORGE_API_KEY", "default_model": "qwen3.8-27b-nvfp4"},
     "ovhcloud": {"base_url": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", "model_env": "JUNIOR_OVHCLOUD_MODEL", "key_env": None, "default_model": "gpt-oss-20b", "auth_required": False},
+    "kilo": {"base_url": "https://api.kilo.ai/api/gateway", "model_env": "JUNIOR_KILO_MODEL", "key_env": None, "default_model": "kilo-auto/free", "auth_required": False, "anonymous_key": "anonymous"},
     "cloudflare": {"base_url": "", "model_env": "JUNIOR_CLOUDFLARE_MODEL", "key_env": "JUNIOR_CLOUDFLARE_API_TOKEN", "account_env": "JUNIOR_CLOUDFLARE_ACCOUNT_ID", "default_model": "@cf/openai/gpt-oss-120b"},
 }
 
-DEFAULT_PROVIDER_ORDER = ("ovhcloud", "clod", "openrouter", "zai", "axforge", "cloudflare", "gemini", "groq")
+DEFAULT_PROVIDER_ORDER = ("ovhcloud", "kilo", "clod", "openrouter", "zai", "axforge", "cloudflare", "gemini", "groq")
 
 
 def provider_order(preferred="auto"):

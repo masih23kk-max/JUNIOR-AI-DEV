@@ -23,7 +23,7 @@ JUNIOR AI Dev is designed to help its owner inspect GitHub repositories, plan wo
 ## Run the web workspace locally
 
 1. Install Python 3.8 or newer.
-2. Copy `.env.example` to `.env` and add a provider API key. OVHcloud has an anonymous EU endpoint that can be tried without a provider key, subject to its low rate limit.
+2. Copy `.env.example` to `.env` and add a provider API key. OVHcloud and Kilo Code are configured as keyless free-first fallback endpoints (both have rate limits and availability can change). OVHcloud anonymous access is limited to 2 requests/minute per IP/model; Kilo's anonymous gateway uses its required fixed anonymous token.
 3. Add a GitHub fine-grained token in `.env` for repository browsing and saving. Limit it to selected repositories with Contents read/write and Metadata read-only.
 4. Run `python app.py` and open http://localhost:8080.
 
