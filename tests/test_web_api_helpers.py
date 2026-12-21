@@ -230,6 +230,13 @@ class WebApiHelperTests(unittest.TestCase):
             with self.assertRaises(urllib.error.HTTPError) as caught:
                 urllib.request.urlopen(request, timeout=3)
             self.assertEqual(caught.exception.code, 403)
+
+            invalid_path = urllib.request.Request(
+                base + "/api/file?repo=owner%2Frepo&path=..%2Fsecret.txt"
+            )
+            with self.assertRaises(urllib.error.HTTPError) as invalid:
+                urllib.request.urlopen(invalid_path, timeout=3)
+            self.assertEqual(invalid.exception.code, 400)
         finally:
             server.shutdown()
             server.server_close()
