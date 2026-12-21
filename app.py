@@ -168,12 +168,9 @@ def is_same_local_origin(origin, host_header, expected_port=PORT):
 
 def validate_content_length(value, max_bytes=1_500_000):
     """Validate HTTP request body length before reading bytes."""
-    try:
-        length = int(value)
-    except (TypeError, ValueError):
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]+", value):
         raise ValueError("Invalid Content-Length")
-    if length < 0:
-        raise ValueError("Invalid Content-Length")
+    length = int(value)
     if length > max_bytes:
         raise ValueError("Request body exceeds 1.5 MB")
     return length
