@@ -3,6 +3,7 @@ import json, os, re, base64, difflib, urllib.request, urllib.error, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import tempfile
+import threading
 
 ROOT = Path(__file__).parent
 
@@ -41,6 +42,7 @@ GH_API = "https://api.github.com"
 GH_CLIENT_ID = "Iv23liqCOn0wxfe4VxW8"
 DEVICE_FLOW_PATH = ROOT / ".junior_device_flow.json"
 DEVICE_FLOW = {"device_code": None, "expires_at": 0, "interval": 5}
+DEVICE_FLOW_LOCK = threading.Lock()
 
 def atomic_write_private(path, content):
     """Write sensitive local state atomically and restrict permissions where supported."""
@@ -521,35 +523,36 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(403, {"error": "A valid same-origin browser request is required"})
         try:
             data=self.read_body()
-            if self.path == "/api/github/device/start":
-                result = github_device_request("https://github.com/login/device/code", {"client_id": GH_CLIENT_ID, "scope": "repo"})
-                if not result.get("device_code") or not result.get("user_code"):
-                    return self.send_json(502, {"error": result.get("error_description", "Could not start GitHub device authorization")})
-                DEVICE_FLOW["device_code"] = result["device_code"]
-                DEVICE_FLOW["expires_at"] = __import__("time").time() + int(result.get("expires_in", 900))
-                DEVICE_FLOW["interval"] = max(5, int(result.get("interval", 5)))
-                save_device_flow()
-                return self.send_json(200, {"device_code": result["device_code"], "user_code": result["user_code"], "verification_uri": result.get("verification_uri", "https://github.com/login/device"), "interval": DEVICE_FLOW["interval"], "expires_in": int(result.get("expires_in", 900))})
-            if self.path == "/api/github/device/poll":
-                device_code = data.get("device_code", "")
-                if not isinstance(device_code, str) or not device_code or device_code != DEVICE_FLOW.get("device_code"):
-                    return self.send_json(400, {"error": "Invalid or expired device authorization session"})
-                if __import__("time").time() > DEVICE_FLOW.get("expires_at", 0):
+            with DEVICE_FLOW_LOCK:
+                if self.path == "/api/github/device/start":
+                    result = github_device_request("https://github.com/login/device/code", {"client_id": GH_CLIENT_ID, "scope": "repo"})
+                    if not result.get("device_code") or not result.get("user_code"):
+                        return self.send_json(502, {"error": result.get("error_description", "Could not start GitHub device authorization")})
+                    DEVICE_FLOW["device_code"] = result["device_code"]
+                    DEVICE_FLOW["expires_at"] = __import__("time").time() + int(result.get("expires_in", 900))
+                    DEVICE_FLOW["interval"] = max(5, int(result.get("interval", 5)))
+                    save_device_flow()
+                    return self.send_json(200, {"device_code": result["device_code"], "user_code": result["user_code"], "verification_uri": result.get("verification_uri", "https://github.com/login/device"), "interval": DEVICE_FLOW["interval"], "expires_in": int(result.get("expires_in", 900))})
+                if self.path == "/api/github/device/poll":
+                    device_code = data.get("device_code", "")
+                    if not isinstance(device_code, str) or not device_code or device_code != DEVICE_FLOW.get("device_code"):
+                        return self.send_json(400, {"error": "Invalid or expired device authorization session"})
+                    if __import__("time").time() > DEVICE_FLOW.get("expires_at", 0):
+                        DEVICE_FLOW["device_code"] = None
+                        return self.send_json(410, {"error": "Device authorization expired. Start again."})
+                    result = github_device_request("https://github.com/login/oauth/access_token", {"client_id": GH_CLIENT_ID, "device_code": device_code, "grant_type": "urn:ietf:params:oauth:grant-type:device_code"})
+                    error = result.get("error")
+                    if error in ("authorization_pending", "slow_down"):
+                        if error == "slow_down": DEVICE_FLOW["interval"] += 5
+                        return self.send_json(202, {"status": "pending", "interval": DEVICE_FLOW["interval"]})
+                    if error:
+                        DEVICE_FLOW["device_code"] = None
+                        return self.send_json(400, {"error": result.get("error_description", error)})
+                    token = result.get("access_token")
+                    if not token: return self.send_json(502, {"error": "GitHub response did not contain an access token"})
+                    persist_github_token(token)
                     DEVICE_FLOW["device_code"] = None
-                    return self.send_json(410, {"error": "Device authorization expired. Start again."})
-                result = github_device_request("https://github.com/login/oauth/access_token", {"client_id": GH_CLIENT_ID, "device_code": device_code, "grant_type": "urn:ietf:params:oauth:grant-type:device_code"})
-                error = result.get("error")
-                if error in ("authorization_pending", "slow_down"):
-                    if error == "slow_down": DEVICE_FLOW["interval"] += 5
-                    return self.send_json(202, {"status": "pending", "interval": DEVICE_FLOW["interval"]})
-                if error:
-                    DEVICE_FLOW["device_code"] = None
-                    return self.send_json(400, {"error": result.get("error_description", error)})
-                token = result.get("access_token")
-                if not token: return self.send_json(502, {"error": "GitHub response did not contain an access token"})
-                persist_github_token(token)
-                DEVICE_FLOW["device_code"] = None
-                return self.send_json(200, {"status": "connected"})
+                    return self.send_json(200, {"status": "connected"})
             if self.path == "/api/file":
                 repo=data.get("repo",""); file_path=data.get("path",""); content=data.get("content",""); message=data.get("message","Junior update")
                 validate_repo_path(repo, file_path)
