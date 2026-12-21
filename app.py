@@ -578,7 +578,12 @@ class Handler(BaseHTTPRequestHandler):
                 api_path="/repos/"+repo+"/contents/"+urllib.parse.quote(file_path,safe="/")
                 read_path=api_path+("?"+urllib.parse.urlencode({"ref":branch}) if branch else "")
                 existing=github_request(read_path)
-                expected_sha=data.get("sha")
+                try:
+                    expected_sha=request_string(data, "sha")
+                except ValueError as e:
+                    return self.send_json(400, {"error": str(e)})
+                if expected_sha and not re.fullmatch(r"[0-9a-fA-F]{40}", expected_sha):
+                    return self.send_json(400, {"error":"File SHA must be a 40-character hexadecimal value"})
                 if expected_sha and expected_sha != existing.get("sha"):
                     return self.send_json(409,{"error":"This file changed on GitHub after it was loaded. Reload the latest version before saving."})
                 payload={"message":message,"content":encoded,"sha":expected_sha or existing["sha"]}
