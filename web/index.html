@@ -85,15 +85,30 @@ async function connectGithub(){
   const start=await fetch('/api/github/device/start',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}),d=await start.json();
   if(!start.ok)throw Error(d.error||'شروع مجوز ناموفق بود');
   document.getElementById('githubUserCode').textContent=d.user_code;document.getElementById('githubVerifyLink').href=d.verification_uri;
-  statusEl.textContent='کد را در صفحه GitHub وارد کن؛ در انتظار تأیید…';
-  const deadline=Date.now()+d.expires_in*1000;let interval=d.interval;
+  statusEl.textContent='صفحه تأیید در زبانه جدید باز می‌شود؛ همین زبانه جونیور را باز نگه دار.';
+  // Open the GitHub verification page from the click flow so the Junior tab remains active for polling.
+  const verifyTab=window.open(d.verification_uri,'_blank','noopener');
+  if(!verifyTab){statusEl.textContent='پنجره GitHub مسدود شد؛ لینک «باز کردن صفحه تأیید» را دستی بزن. همین صفحه را باز نگه دار.';}
+  const deadline=Date.now()+d.expires_in*1000;let interval=Math.max(5,Number(d.interval)||5),networkErrors=0;
   while(Date.now()<deadline){
    await new Promise(resolve=>setTimeout(resolve,interval*1000));
-   const poll=await fetch('/api/github/device/poll',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device_code:d.device_code})}),p=await poll.json();
-   if(poll.status===202){interval=p.interval||interval;continue;}
-   if(!poll.ok)throw Error(p.error||'تأیید GitHub ناموفق بود');
+   let poll,p;
+   try{
+    poll=await fetch('/api/github/device/poll',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device_code:d.device_code})});
+    p=await poll.json();networkErrors=0;
+   }catch(networkError){
+    networkErrors++;
+    statusEl.textContent='ارتباط موقت قطع شد؛ جونیور دوباره تلاش می‌کند ('+networkErrors+'). لطفاً زبانه جونیور را نبند.';
+    if(networkErrors<6)continue;
+    throw Error('ارتباط با سرور برقرار نشد. صفحه جونیور را باز نگه دار و اتصال اینترنت را بررسی کن.');
+   }
+   if(poll.status===202){interval=Math.max(interval,Number(p.interval)||interval);statusEl.textContent='در انتظار تأیید حساب GitHub… (اگر تأیید کردی، چند لحظه صبر کن)';continue;}
+   if(!poll.ok){
+    if(p.error==='authorization_pending'||p.error==='slow_down'){interval=Math.max(interval,Number(p.interval)||interval);continue;}
+    throw Error(p.error||'تأیید GitHub ناموفق بود');
+   }
    statusEl.textContent='اتصال GitHub تأیید شد. در حال بارگذاری مخازن…';instructions.classList.add('hidden');
-   await status();await loadRepos();statusEl.textContent='GitHub متصل شد؛ توکن محلی ذخیره شده است.';return;
+   await status();await loadRepos();statusEl.textContent='GitHub متصل شد؛ توکن محلی ذخیره شده است. می‌توانی به کار در جونیور ادامه بدهی.';return;
   }
   throw Error('زمان کد تأیید تمام شد؛ دوباره تلاش کن.');
  }catch(e){statusEl.textContent='اتصال انجام نشد: '+e.message;}finally{btn.disabled=false;}
