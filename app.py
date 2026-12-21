@@ -2,6 +2,7 @@
 import json, os, re, base64, difflib, urllib.request, urllib.error, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import threading
 
 ROOT = Path(__file__).parent
 
@@ -40,6 +41,7 @@ GH_API = "https://api.github.com"
 GH_CLIENT_ID = "Iv23liqCOn0wxfe4VxW8"
 DEVICE_FLOW_PATH = ROOT / ".junior_device_flow.json"
 DEVICE_FLOW = {"device_code": None, "expires_at": 0, "interval": 5}
+DEVICE_FLOW_LOCK = threading.Lock()
 
 def save_device_flow():
     try:
@@ -120,6 +122,30 @@ def is_same_local_origin(origin, host_header, expected_port=PORT):
                 and port == expected_port and parsed.path in ("", "/")
                 and not parsed.query and not parsed.fragment
                 and not parsed.username and not parsed.password)
+
+
+def validate_content_length(value, max_bytes=1_500_000):
+    """Validate HTTP request body length before reading bytes."""
+    try:
+        length = int(value)
+    except (TypeError, ValueError):
+        raise ValueError("Invalid Content-Length")
+    if length < 0:
+        raise ValueError("Invalid Content-Length")
+    if length > max_bytes:
+        raise ValueError("Request body exceeds 1.5 MB")
+    return length
+
+
+def parse_json_object(raw):
+    """Decode JSON request bodies and require a top-level object."""
+    try:
+        value = json.loads(raw or b"{}")
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        raise ValueError("Request body must be valid JSON")
+    if not isinstance(value, dict):
+        raise ValueError("Request body must be a JSON object")
+    return value
 
 
 def validate_chat_messages(messages):
@@ -383,9 +409,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
 
     def read_body(self):
-        length=int(self.headers.get("Content-Length","0"))
-        if length > 1_500_000: raise ValueError("Request body exceeds 1.5 MB")
-        return json.loads(self.rfile.read(length) or b"{}")
+        length = validate_content_length(self.headers.get("Content-Length", "0"))
+        return parse_json_object(self.rfile.read(length))
 
     def do_GET(self):
         if not parse_loopback_host(self.headers.get("Host", "")):
@@ -464,8 +489,8 @@ class Handler(BaseHTTPRequestHandler):
         if not parse_loopback_host(self.headers.get("Host", "")):
             return self.send_json(403, {"error": "Only localhost requests are allowed"})
         origin = self.headers.get("Origin")
-        if origin and not is_same_local_origin(origin, self.headers.get("Host", "")):
-            return self.send_json(403, {"error": "Cross-origin POST requests are not allowed"})
+        if not origin or not is_same_local_origin(origin, self.headers.get("Host", "")):
+            return self.send_json(403, {"error": "A valid same-origin browser request is required"})
         try:
             data=self.read_body()
             if self.path == "/api/github/device/start":
