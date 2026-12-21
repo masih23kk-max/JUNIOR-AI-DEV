@@ -200,6 +200,34 @@ class WebApiHelperTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 app.parse_json_object(raw)
 
+
+
+    def test_http_handler_enforces_host_and_origin_on_ephemeral_port(self):
+        import threading
+        import urllib.error
+        import urllib.request
+        from http.server import ThreadingHTTPServer
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            port = server.server_port
+            base = "http://127.0.0.1:" + str(port)
+            request = urllib.request.Request(base + "/api/github/device/status")
+            with urllib.request.urlopen(request, timeout=3) as response:
+                self.assertEqual(response.status, 200)
+                self.assertIn(b'"connected"', response.read())
+
+            request = urllib.request.Request(base + "/api/github/device/poll", data=b'{}', method="POST", headers={"Content-Type": "application/json"})
+            with self.assertRaises(urllib.error.HTTPError) as caught:
+                urllib.request.urlopen(request, timeout=3)
+            self.assertEqual(caught.exception.code, 403)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=3)
+
     def test_atomic_private_write_creates_complete_file(self):
         import tempfile
         from pathlib import Path
