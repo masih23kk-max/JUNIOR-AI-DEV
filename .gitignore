@@ -11,3 +11,6 @@ __pycache__/
 venv/
 .pytest_cache/
 .coverage
+
+# Temporary GitHub Device Flow session (contains a short-lived device code)
+.junior_device_flow.json
