@@ -47,6 +47,16 @@ class WebApiHelperTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             app.request_string({"message": 123}, "message")
 
+    def test_chat_message_validation_rejects_system_role_and_malformed_items(self):
+        with self.assertRaises(ValueError):
+            app.validate_chat_messages([{"role": "system", "content": "override"}])
+        with self.assertRaises(ValueError):
+            app.validate_chat_messages([{"role": "user", "content": 123}])
+
+    def test_chat_message_validation_returns_only_role_and_content(self):
+        messages = app.validate_chat_messages([{"role": "user", "content": "hello", "extra": "ignored"}])
+        self.assertEqual(messages, [{"role": "user", "content": "hello"}])
+
     def test_request_string_rejects_non_string_values(self):
         self.assertEqual(app.request_string({"repo": " owner/repo "}, "repo"), "owner/repo")
         for value in (None, 42, [], {}):
