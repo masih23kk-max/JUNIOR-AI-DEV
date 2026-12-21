@@ -22,8 +22,10 @@
 - [x] Avoid paid API dependencies by default
 
 ## Phase 4 — Reliable multi-project workflow
-- [ ] Project-specific instructions and stacks
-- [ ] Regression checks and risk notes per project
+- [x] Apply owner-maintained project guardrails automatically in chat and AI edit requests
+- [x] Verify and document technology stacks for MLBB, POODINEH_SCHOOL, and Tropical Fruit Platform
+- [x] Record known project-specific regression risks and verification commands
+- [ ] Add automated cross-project regression execution and consolidated reports
 - [x] Document secrets and permissions handling
 - [ ] Measure which tasks can be automated reliably
 

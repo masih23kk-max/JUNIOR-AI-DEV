@@ -2,7 +2,7 @@ name: Documentation checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feature/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -22,5 +22,7 @@ jobs:
           python-version: "3.x"
       - name: Check documentation consistency
         run: python scripts/check_docs.py
+      - name: Check browser JavaScript syntax
+        run: python scripts/check_web_js.py
       - name: Run task validator tests
         run: python -m unittest discover -s tests -v

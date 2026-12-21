@@ -22,10 +22,15 @@ class ValidateTaskTests(unittest.TestCase):
     def test_complete_request(self):
         self.assertEqual(validate(COMPLETE), [])
 
+    def test_acceptance_criteria_can_be_a_checklist(self):
+        request = "- **Acceptance criteria:**\n  - [ ] App starts successfully\n- **Permission:** inspect"
+        self.assertNotIn("Acceptance criteria", validate(request))
+
     def test_reports_blank_fields(self):
         missing = validate("- **Project/repository:**\n- **Goal:**\n")
         self.assertIn("Project/repository", missing)
         self.assertIn("Goal", missing)
+        self.assertIn("Acceptance criteria", missing)
         self.assertIn("At least one acceptance-criteria checkbox", missing)
 
 

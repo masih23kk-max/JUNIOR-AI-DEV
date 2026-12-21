@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Junior AI Dev</title><link rel="stylesheet" href="/style.css"></head>
+<body><div class="shell">
+<aside class="sidebar"><div class="brand"><div class="logo">J</div><div><b>JUNIOR</b><small>AI DEV WORKSPACE</small></div></div>
+<button class="nav active" data-tab="chat" onclick="showTab('chat')">◈　دستیار برنامه‌نویسی</button><button class="nav" data-tab="github" onclick="showTab('github')">⌘　مدیریت GitHub</button><button class="nav" data-tab="health" onclick="showTab('health')">◎　سلامت پروژه‌ها</button><button class="nav" onclick="newChat()">＋　گفتگوی جدید</button>
+<div class="side-label">مخازن GitHub</div><div id="repoShortlist" class="repo-shortlist">برای بارگذاری فهرست، GitHub را متصل کن.</div>
+<div class="side-bottom"><span class="pulse"></span> محیط محلی امن</div></aside>
+<main><header><div><span class="eyebrow">YOUR CODING PARTNER</span><h1>سلام، آماده‌ای بسازیم؟</h1><p>جونیور برای برنامه‌ریزی، نوشتن و بررسی کد کنارته.</p></div><div class="provider"><label for="provider">مدل هوش مصنوعی</label><select id="provider"><option value="auto">خودکار · جایگزینی مدل</option><option value="groq">Groq</option><option value="clod">CLōD · رایگان</option><option value="openrouter">OpenRouter Free</option><option value="zai">Z.AI · رایگان</option><option value="axforge">AxForge · رایگان با بررسی کارت</option><option value="ovhcloud">OVHcloud · بدون کلید / اروپا</option><option value="cloudflare">Cloudflare Workers AI</option><option value="gemini">Gemini</option></select><div id="status">در حال بررسی اتصال…</div></div></header>
+<section id="chatPane"><section class="welcome"><div class="spark">✦</div><h2>از کجا شروع کنیم؟</h2><p>یک درخواست بنویس یا یکی از کارهای سریع را انتخاب کن.</p><div class="cards"><button onclick="promptTask('ساختار پروژه انتخاب‌شده را بررسی کن و ایرادهای مهم را گزارش بده.')"><b>⌕ بررسی پروژه</b><small>ساختار و مشکلات را پیدا کن</small></button><button onclick="promptTask('برای قابلیت جدید، طرح اجرایی مرحله‌به‌مرحله و معیار پذیرش بنویس.')"><b>▤ برنامه‌ریزی</b><small>طرح فنی و مراحل کار</small></button><button onclick="promptTask('کد تمیز و امن برای درخواست من بنویس و تست‌های لازم را پیشنهاد بده.')"><b>⌘ نوشتن کد</b><small>پیاده‌سازی و تست</small></button></div></section><section id="conversation" class="conversation"></section>
+<div class="chat-context"><label>پروژه/مخزن برای راهنمای اختصاصی (فایل اختیاری)<select id="chatRepo"><option value="">بدون زمینه مخزن</option></select></label><label>شاخه<input id="chatBranch" placeholder="شاخه پیش‌فرض"></label><label>فایل برای بررسی (اختیاری)<input id="chatPath" placeholder="مثلاً app.py"></label><button id="loadChatRepos" type="button">بارگذاری مخازن</button><span id="chatContextStatus">برای انتخاب پروژه، ابتدا مخازن را بارگذاری کن.</span></div><form id="chatForm"><textarea id="message" rows="2" placeholder="درخواستت را برای جونیور بنویس… (Enter برای ارسال، Shift+Enter برای خط جدید)" required></textarea><div class="composer-footer"><span>برای تغییر مستقیم فایل، از بخش GitHub استفاده کن.</span><button id="send" type="submit">ارسال ↑</button></div></form></section>
+<section id="githubPane" class="github-pane hidden"><div class="panel-heading"><h2>اتصال به مخازن GitHub</h2><p>فایل را بخوان، ویرایش کن و با یک commit ذخیره کن.</p></div><div class="github-auth-box"><button id="connectGithub" type="button">اتصال امن به GitHub</button><span id="githubAuthStatus">برای اتصال، تأیید حساب GitHub را انجام بده.</span><div id="githubDeviceInstructions" class="hidden"><p>کد یک‌بارمصرف: <b id="githubUserCode"></b></p><a id="githubVerifyLink" href="https://github.com/login/device" target="_blank" rel="noopener noreferrer">باز کردن صفحه تأیید GitHub ↗</a><p>صفحه را باز کن، کد را وارد و دسترسی را تأیید کن. این صفحه تا تأیید منتظر می‌ماند.</p></div></div><div class="editor-controls"><label>مخزن<select id="repoSelect"><option value="">بارگذاری مخازن…</option></select></label><label>شاخه<input id="editorBranch" placeholder="شاخه پیش‌فرض"></label><label>مسیر فایل<input id="filePath" placeholder="مثلاً README.md"></label><button id="loadFile" type="button">خواندن فایل</button></div><div class="repo-browser"><div class="browser-head"><b>فایل‌های مخزن</b><span id="treePath">/</span><div><button id="treeUp" type="button">یک سطح بالاتر ↑</button><button id="treeRefresh" type="button">تازه‌سازی ↻</button></div></div><div id="fileTree" class="file-tree">ابتدا یک مخزن را انتخاب کن.</div></div><div class="file-meta" id="fileMeta">فایل هنوز انتخاب نشده.</div><div class="ai-edit-controls"><label>دستور تغییر برای جونیور<textarea id="editInstruction" rows="2" placeholder="مثلاً: این تابع را بهینه کن، خطاها را مدیریت کن و تست‌پذیر نگه دار."></textarea></label><div><button id="generateEdit" type="button">ساخت پیش‌نویس با هوش مصنوعی</button><button id="restoreOriginal" type="button">بازگردانی نسخه خوانده‌شده</button></div></div><textarea id="fileEditor" class="file-editor" spellcheck="false" placeholder="محتوای فایل پس از خواندن نمایش داده می‌شود…"></textarea><div id="editDiffPanel" class="edit-diff-panel hidden"><div class="diff-heading"><b>تفاوت نسخه اصلی و پیش‌نویس</b><span>سبز: اضافه شده · قرمز: حذف شده</span></div><pre id="editDiff"></pre></div><div class="editor-controls save-controls"><label>پیام commit<input id="commitMessage" value="Junior: update file"></label><button id="saveFile" type="button">ذخیره در GitHub</button></div><div id="githubMessage" class="github-message"></div><p class="safety-note">ذخیره‌سازی روی شاخه انتخاب‌شده مخزن انجام می‌شود. کلید GitHub فقط روی سرور نگهداری شود.</p></section>
+<section id="healthPane" class="health-pane hidden">
+<div class="panel-heading"><h2>سلامت پروژه‌ها</h2><p>وضعیت آخرین اجرای GitHub Actions و راهنمای فنی مخازن متصل‌شده.</p></div>
+<div class="health-toolbar"><button id="refreshHealth" type="button">بازخوانی وضعیت ↻</button><span id="healthStatus">برای نمایش وضعیت، بازخوانی را بزن.</span></div>
+<div id="healthGrid" class="health-grid"><div class="health-empty">هنوز گزارشی بارگذاری نشده است.</div></div>
+<p class="safety-note">این صفحه فقط اطلاعات را از GitHub می‌خواند؛ هیچ workflow را اجرا نمی‌کند و هیچ فایلی را تغییر نمی‌دهد. برای دیدن وضعیت Actions، توکن باید مجوز Actions: Read-only روی مخازن منتخب داشته باشد.</p>
+</section>
+</main></div>
+<script>
+const convo=document.getElementById('conversation'), input=document.getElementById('message'), form=document.getElementById('chatForm');
+const chatRepo=document.getElementById('chatRepo'), chatBranch=document.getElementById('chatBranch');
+let messages=[],fileSha=null,fileOriginal="",treePath="";
+function promptTask(t){showTab('chat');input.value=t;input.focus();}
+function newChat(){messages=[];convo.innerHTML='';}
+function showTab(tab){document.getElementById('chatPane').classList.toggle('hidden',tab!=='chat');document.getElementById('githubPane').classList.toggle('hidden',tab!=='github');document.getElementById('healthPane').classList.toggle('hidden',tab!=='health');document.querySelectorAll('.nav[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='github'||tab==='chat'&&chatRepo.dataset.loaded!=='1')loadRepos();if(tab==='health')loadProjectHealth();}
+async function status(){try{const d=await (await fetch('/api/status')).json();let n=Object.values(d.providers).filter(x=>x.configured).length;document.getElementById('status').textContent=(n?n+' ارائه‌دهنده متصل':'API هنوز تنظیم نشده')+(d.github_configured?' · GitHub متصل':' · GitHub تنظیم نشده');}catch{document.getElementById('status').textContent='سرور در دسترس نیست';}}
+async function loadProjectHealth(){
+ const grid=document.getElementById('healthGrid'),status=document.getElementById('healthStatus');
+ status.textContent='در حال دریافت وضعیت از GitHub…';grid.textContent='در حال بارگذاری…';
+ try{
+  const response=await fetch('/api/project-health'),data=await response.json();
+  if(!response.ok)throw Error(data.error||'خطای نامشخص');
+  grid.replaceChildren();
+  if(!data.projects.length){grid.textContent='پروفایلی برای نمایش وجود ندارد.';status.textContent='پروفایل پروژه‌ای پیدا نشد.';return;}
+  data.projects.forEach(project=>{
+   const card=document.createElement('article');card.className='health-card';
+   const head=document.createElement('div');head.className='health-card-head';
+   const title=document.createElement('div');
+   const name=document.createElement('h3');name.textContent=project.name;
+   const repo=document.createElement('small');repo.textContent=project.repository;
+   title.append(name,repo);
+   const state=document.createElement('span');state.className='health-state neutral';
+   const run=project.latest_run;
+   if(project.error){state.textContent='نیازمند مجوز';state.className='health-state warning';}
+   else if(!run){state.textContent='بدون اجرای CI';}
+   else if(run.status!=='completed'){state.textContent='در حال اجرا';state.className='health-state running';}
+   else if(run.conclusion==='success'){state.textContent='موفق';state.className='health-state success';}
+   else if(run.conclusion==='failure'){state.textContent='ناموفق';state.className='health-state failure';}
+   else{state.textContent=run.conclusion||'پایان‌یافته';}
+   head.append(title,state);card.append(head);
+   const purpose=document.createElement('p');purpose.className='health-purpose';purpose.textContent=project.purpose||'';card.append(purpose);
+   const current=document.createElement('p');current.className='health-current';current.textContent=project.current_status||'';card.append(current);
+   if(project.error){const err=document.createElement('p');err.className='health-error';err.textContent=project.error;card.append(err);}
+   if(run){
+    const runMeta=document.createElement('p');runMeta.className='health-run-meta';runMeta.textContent=(run.name||'GitHub Actions')+' · '+(run.head_branch||'شاخه نامشخص')+' · '+(run.event||'رویداد نامشخص')+' · '+(run.updated_at||run.created_at||'');card.append(runMeta);
+    if(run.html_url){const link=document.createElement('a');link.href=run.html_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='مشاهده اجرای CI در GitHub ↗';card.append(link);}
+   }
+   const stackTitle=document.createElement('b');stackTitle.textContent='فناوری‌های تأییدشده';card.append(stackTitle);
+   const stack=document.createElement('ul');(project.verified_stack||[]).forEach(item=>{const li=document.createElement('li');li.textContent=item;stack.append(li);});card.append(stack);
+   const riskItems=(project.known_risks||[]).slice(0,2);
+   if(riskItems.length){const riskTitle=document.createElement('b');riskTitle.textContent='ریسک‌های مهم';card.append(riskTitle);const risks=document.createElement('ul');risks.className='health-risks';riskItems.forEach(item=>{const li=document.createElement('li');li.textContent=item;risks.append(li);});card.append(risks);}
+   grid.append(card);
+  });
+  status.textContent=data.projects.length+' پروژه بررسی شد · وضعیت‌ها فقط از آخرین اجرای GitHub Actions خوانده شده‌اند.';
+ }catch(error){grid.textContent='خطا در خواندن وضعیت پروژه‌ها: '+error.message;status.textContent='گزارش دریافت نشد.';}
+}
+document.getElementById('refreshHealth').addEventListener('click',loadProjectHealth);
+async function loadRepos(){const sel=document.getElementById('repoSelect');try{const r=await fetch('/api/repos'),d=await r.json();if(!r.ok)throw Error(d.error);[sel,chatRepo].forEach(target=>{const keep=target.value;target.innerHTML=target===sel?'<option value="">انتخاب مخزن</option>':'<option value="">بدون زمینه مخزن</option>';d.repos.forEach(repo=>{const o=document.createElement('option');o.value=repo.full_name;o.textContent=repo.full_name+' · '+repo.default_branch;o.dataset.branch=repo.default_branch;target.appendChild(o);});if(keep)target.value=keep;target.dataset.loaded='1';});document.getElementById('repoShortlist').textContent=d.repos.slice(0,7).map(x=>'◉　'+x.full_name).join('\n')||'مخزنی پیدا نشد';document.getElementById('chatContextStatus').textContent=d.repos.length+' مخزن بارگذاری شد.';}catch(e){document.getElementById('githubMessage').textContent='خطا در اتصال: '+e.message;document.getElementById('chatContextStatus').textContent='خطا: '+e.message;}}
+async function loadTree(path=treePath){const repo=document.getElementById('repoSelect').value,container=document.getElementById('fileTree'),branch=document.getElementById('editorBranch').value.trim()||document.getElementById('repoSelect').selectedOptions[0]?.dataset.branch||'';if(!repo){container.textContent='ابتدا یک مخزن را انتخاب کن.';return;}treePath=path;document.getElementById('treePath').textContent='/'+(path||'');document.getElementById('treeUp').disabled=!path;container.textContent='در حال خواندن فایل‌ها…';try{const url='/api/tree?repo='+encodeURIComponent(repo)+'&path='+encodeURIComponent(path)+'&branch='+encodeURIComponent(branch);const r=await fetch(url),d=await r.json();if(!r.ok)throw Error(d.error);container.replaceChildren();if(!d.entries.length){container.textContent='این پوشه خالی است.';return;}d.entries.forEach(entry=>{const b=document.createElement('button');b.type='button';b.className='tree-entry '+(entry.type==='dir'?'folder':'file');const name=document.createElement('span');name.textContent=(entry.type==='dir'?'📁　':'📄　')+entry.name;b.appendChild(name);if(entry.type==='file'){const size=document.createElement('small');size.textContent=entry.size+' B';b.appendChild(size);}b.addEventListener('click',()=>{if(entry.type==='dir'){loadTree(entry.path);}else{document.getElementById('filePath').value=entry.path;loadFile();}});container.appendChild(b);});}catch(e){container.textContent='خطا در خواندن فهرست: '+e.message;}}
+function treeUp(){if(!treePath)return;const parts=treePath.split('/');parts.pop();loadTree(parts.join('/'));}
+async function loadFile(){const repo=document.getElementById('repoSelect').value,path=document.getElementById('filePath').value.trim();if(!repo||!path){alert('مخزن و مسیر فایل را مشخص کن.');return;}const branch=document.getElementById('editorBranch').value.trim()||document.getElementById('repoSelect').selectedOptions[0]?.dataset.branch||'';const r=await fetch('/api/file?repo='+encodeURIComponent(repo)+'&path='+encodeURIComponent(path)+'&branch='+encodeURIComponent(branch));const d=await r.json();if(!r.ok){document.getElementById('githubMessage').textContent='خطا: '+d.error;return;}document.getElementById('fileEditor').value=d.content;fileOriginal=d.content;fileSha=d.sha;document.getElementById('editDiffPanel').classList.add('hidden');document.getElementById('editDiff').textContent='';document.getElementById('fileMeta').textContent=repo+' / '+path+' · SHA بارگذاری شد';document.getElementById('githubMessage').textContent='فایل آماده ویرایش است.';}
+async function saveFile(){const repo=document.getElementById('repoSelect').value,path=document.getElementById('filePath').value.trim(),content=document.getElementById('fileEditor').value,message=document.getElementById('commitMessage').value.trim();if(!fileSha){alert('اول فایل را بخوان.');return;}if(!confirm('تغییرات این فایل در GitHub ثبت شود؟'))return;const opt=document.getElementById('repoSelect').selectedOptions[0];const r=await fetch('/api/file',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({repo,path,content,message,branch:document.getElementById('editorBranch').value.trim()||opt.dataset.branch,sha:fileSha})});const d=await r.json();document.getElementById('githubMessage').textContent=r.ok?'ذخیره شد. '+d.commit:'خطا: '+d.error;if(r.ok)loadFile();}
+function add(role,text){const div=document.createElement('div');div.className='message '+role;const label=document.createElement('b');label.textContent=role==='user'?'شما':'جونیور';const body=document.createElement('div');body.textContent=text;div.append(label,body);convo.appendChild(div);div.scrollIntoView({behavior:'smooth',block:'end'});}
+chatRepo.addEventListener('change',()=>{chatBranch.value=chatRepo.selectedOptions[0]?.dataset.branch||'';});
+document.getElementById('loadChatRepos').addEventListener('click',loadRepos);
+form.addEventListener('submit',async e=>{e.preventDefault();const text=input.value.trim();if(!text)return;input.value='';messages.push({role:'user',content:text});const ctxPath=document.getElementById('chatPath').value.trim(),ctxRepo=chatRepo.value;add('user',text+(ctxRepo?'\n[پروژه: '+ctxRepo+(ctxPath?' / فایل: '+ctxPath:'')+']':''));const btn=document.getElementById('send');btn.disabled=true;btn.textContent='…';try{const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages,provider:document.getElementById('provider').value,repo:ctxRepo,path:ctxPath,branch:chatBranch.value.trim()})});const d=await res.json();if(!res.ok)throw Error(d.error+(d.details?' — '+d.details.join(' | '):''));messages.push({role:'assistant',content:d.answer});add('assistant',d.answer+'\n\nمدل: '+d.model+' · '+d.provider+(d.project_profile?' · پروفایل: '+d.project_profile:''));}catch(err){const errorText='خطا: '+err.message;messages.push({role:'assistant',content:errorText});add('assistant',errorText);}finally{btn.disabled=false;btn.textContent='ارسال ↑';}});
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
+async function generateEdit(){const repo=document.getElementById('repoSelect').value,path=document.getElementById('filePath').value.trim(),instruction=document.getElementById('editInstruction').value.trim(),branch=document.getElementById('editorBranch').value.trim()||document.getElementById('repoSelect').selectedOptions[0]?.dataset.branch||'';if(!fileSha){alert('اول فایل را بخوان.');return;}if(!instruction){alert('دستور تغییر را بنویس.');return;}const btn=document.getElementById('generateEdit');btn.disabled=true;btn.textContent='در حال ساخت پیش‌نویس…';try{const r=await fetch('/api/edit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({repo,path,instruction,branch,provider:document.getElementById('provider').value})});const d=await r.json();if(!r.ok)throw Error(d.error+(d.details?' — '+d.details.join(' | '):''));document.getElementById('fileEditor').value=d.content;document.getElementById('editDiff').textContent=d.diff||'تغییری برای نمایش وجود ندارد.';document.getElementById('editDiffPanel').classList.remove('hidden');document.getElementById('githubMessage').textContent='پیش‌نویس آماده شد: '+d.summary+' · '+d.model+' / '+d.provider+' · هنوز روی GitHub ذخیره نشده است؛ بعد از بازبینی دکمه ذخیره را بزن.';}catch(e){document.getElementById('githubMessage').textContent='خطا در ساخت پیش‌نویس: '+e.message;}finally{btn.disabled=false;btn.textContent='ساخت پیش‌نویس با هوش مصنوعی';}}
+function restoreOriginal(){if(!fileSha)return;document.getElementById('fileEditor').value=fileOriginal;document.getElementById('editDiffPanel').classList.add('hidden');document.getElementById('editDiff').textContent='';document.getElementById('githubMessage').textContent='محتوای خوانده‌شده از GitHub بازگردانده شد.';}
+document.getElementById('loadFile').addEventListener('click',loadFile);document.getElementById('treeUp').addEventListener('click',treeUp);document.getElementById('treeRefresh').addEventListener('click',()=>loadTree());document.getElementById('repoSelect').addEventListener('change',()=>{document.getElementById('editorBranch').value=document.getElementById('repoSelect').selectedOptions[0]?.dataset.branch||'';treePath='';loadTree('');});document.getElementById('saveFile').addEventListener('click',saveFile);document.getElementById('generateEdit').addEventListener('click',generateEdit);document.getElementById('restoreOriginal').addEventListener('click',restoreOriginal);
+async function connectGithub(){
+ const btn=document.getElementById('connectGithub'),statusEl=document.getElementById('githubAuthStatus'),instructions=document.getElementById('githubDeviceInstructions');
+ btn.disabled=true;statusEl.textContent='در حال آغاز تأیید GitHub…';instructions.classList.remove('hidden');
+ try{
+  const start=await fetch('/api/github/device/start',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}),d=await start.json();
+  if(!start.ok)throw Error(d.error||'شروع مجوز ناموفق بود');
+  document.getElementById('githubUserCode').textContent=d.user_code;document.getElementById('githubVerifyLink').href=d.verification_uri;
+  statusEl.textContent='صفحه تأیید در زبانه جدید باز می‌شود؛ همین زبانه جونیور را باز نگه دار.';
+  // Browsers block popups opened after async requests. Ask the user to click the visible link instead.
+  statusEl.textContent='روی لینک «باز کردن صفحه تأیید GitHub» کلیک کن؛ کد را وارد کن و سپس به همین صفحه جونیور برگرد. جونیور منتظر می‌ماند.';
+  const deadline=Date.now()+d.expires_in*1000;let interval=Math.max(5,Number(d.interval)||5),networkErrors=0;
+  while(Date.now()<deadline){
+   await new Promise(resolve=>setTimeout(resolve,interval*1000));
+   let poll,p;
+   try{
+    poll=await fetch('/api/github/device/poll',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device_code:d.device_code})});
+    p=await poll.json();networkErrors=0;
+   }catch(networkError){
+    networkErrors++;
+    statusEl.textContent='ارتباط موقت قطع شد؛ جونیور دوباره تلاش می‌کند ('+networkErrors+'). لطفاً زبانه جونیور را نبند.';
+    if(networkErrors<6)continue;
+    throw Error('ارتباط با سرور برقرار نشد. صفحه جونیور را باز نگه دار و اتصال اینترنت را بررسی کن.');
+   }
+   if(poll.status===202){interval=Math.max(interval,Number(p.interval)||interval);statusEl.textContent='در انتظار تأیید حساب GitHub… (اگر تأیید کردی، چند لحظه صبر کن)';continue;}
+   if(!poll.ok){
+    if(p.error==='authorization_pending'||p.error==='slow_down'){interval=Math.max(interval,Number(p.interval)||interval);continue;}
+    if((p.error||'').includes('Invalid or expired device authorization session')){
+     statusEl.textContent='نشست تأیید روی سرور بازیابی نشد؛ اتصال تازه آغاز می‌شود. لطفاً کد جدید را استفاده کن.';
+     throw Error('نشست تأیید معتبر نیست. دوباره دکمه اتصال را بزن و کد جدید را وارد کن.');
+    }
+    throw Error(p.error||'تأیید GitHub ناموفق بود');
+   }
+   statusEl.textContent='اتصال GitHub تأیید شد. در حال بارگذاری مخازن…';instructions.classList.add('hidden');
+   await status();await loadRepos();statusEl.textContent='GitHub متصل شد؛ توکن محلی ذخیره شده است. می‌توانی به کار در جونیور ادامه بدهی.';return;
+  }
+  throw Error('زمان کد تأیید تمام شد؛ دوباره تلاش کن.');
+ }catch(e){statusEl.textContent='اتصال انجام نشد: '+e.message;}finally{btn.disabled=false;}
+}
+document.getElementById('connectGithub').addEventListener('click',connectGithub);
+status();
+</script></body></html>
