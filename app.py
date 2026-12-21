@@ -513,7 +513,8 @@ class Handler(BaseHTTPRequestHandler):
                 content, sha = github_file_text(repo, file_path, ref=branch)
                 return self.send_json(200,{"content":content,"sha":sha,"path":file_path,"repo":repo,"branch":branch})
             except urllib.error.HTTPError as e: return self.send_json(e.code,{"error":"GitHub returned HTTP "+str(e.code)})
-            except Exception as e: return self.send_json(503,{"error":str(e)})
+            except ValueError as e: return self.send_json(400,{"error":str(e)})
+            except Exception as e: return self.send_json(503,{"error":"Could not retrieve file from GitHub"})
         if path in ("/", "/index.html"):
             data = (ROOT / "web" / "index.html").read_bytes()
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
