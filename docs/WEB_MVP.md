@@ -1,7 +1,9 @@
 # Junior AI Dev Web MVP + GitHub editor
 
 ## Run locally
-Requires Python 3.8+. Copy `.env.example` to `.env`, add your provider key and GitHub token, then run `python app.py` and open http://localhost:8080. The app reads `.env` automatically; existing shell environment variables take precedence. On Windows Command Prompt: `copy .env.example .env`, edit `.env` in Notepad, then run `python app.py`.
+Requires Python 3.8+. Copy `.env.example` to `.env`, add your provider key and GitHub token, then run `python app.py` and open http://localhost:8080. The app reads `.env` automatically; existing shell environment variables take precedence.
+
+**Windows quick launch:** Double-click `run_windows.bat`. On its first run it creates `.env` and opens it in Notepad; add your provider API key and GitHub token, save, and double-click the launcher again. It starts the local server and opens the browser. Keep the server console window open while testing. If Python is not found, install Python 3.8+ and add it to PATH. You can also use Command Prompt: `copy .env.example .env`, edit `.env` in Notepad, then run `python app.py`.
 
 ## Provider API keys
 Configure at least one server environment key: `JUNIOR_CLOD_API_KEY`, `JUNIOR_OPENROUTER_API_KEY`, `JUNIOR_ZAI_API_KEY`, `JUNIOR_AXFORGE_API_KEY`, `JUNIOR_CLOUDFLARE_API_TOKEN` + `JUNIOR_CLOUDFLARE_ACCOUNT_ID`, `JUNIOR_GEMINI_API_KEY`, or `JUNIOR_GROQ_API_KEY`. OVHcloud AI Endpoints also provides an anonymous EU endpoint that requires no key. Optional model overrides use the matching `JUNIOR_*_MODEL` variable. Verify provider models, limits, and terms: free offerings change over time. The built-in catalog currently includes CLōD, OpenRouter, Z.AI, AxForge, Cloudflare Workers AI, OVHcloud AI Endpoints, Gemini, and Groq. Automatic fallback tries OVHcloud first, then CLōD/OpenRouter/Z.AI/AxForge/Cloudflare/Gemini, with Groq as a later fallback. The free list notes that AxForge requires a card check (not charged), and Gemini free-tier quota/terms vary by region and account. Catalog: https://github.com/mnfst/awesome-free-llm-apis.
@@ -33,10 +35,7 @@ After loading a text file in the GitHub editor, enter an instruction and select 
 - File read/write currently supports text files up to about 1 MB; save uses GitHub contents API and commits to the selected branch. Save checks the GitHub blob SHA captured when the file was loaded and refuses stale writes with a reload warning.
 - Chat context: in the assistant workspace, load repositories, select a repository and branch, then enter a file path (for example `app.py`). The selected text file is fetched server-side and included as untrusted context for that chat request. The model can analyze it and suggest edits; changes are still saved explicitly through the GitHub editor with a confirmation.
 
-
 ## Project-specific assistant guidance
-
 When a registered repository is selected in the chat context, Junior automatically loads its owner-maintained guidance from `config/project_profiles.json`. The current profiles cover MLBB, POODINEH_SCHOOL, and Tropical Fruit Platform. The file path is optional: selecting a repository alone is enough to apply its project purpose, guardrails, and preferred workflow. When a file path is also selected, that file is added as untrusted code/data context. The same project profile is automatically applied to AI edit drafts based on the target repository. Each profile also separates verified current implementation from intended direction and includes a verified stack, regression guardrails, known risks, and relevant verification commands. Projects without a profile continue to use the general coding instructions.
-
 
 The project health dashboard only queries the configured default branch for each registered repository; it does not let stale feature-branch runs replace the main-branch status.
