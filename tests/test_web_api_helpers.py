@@ -200,5 +200,14 @@ class WebApiHelperTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 app.parse_json_object(raw)
 
+    def test_atomic_private_write_creates_complete_file(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / ".env"
+            app.atomic_write_private(target, "JUNIOR_TEST=ok\\n")
+            self.assertEqual(target.read_text(encoding="utf-8"), "JUNIOR_TEST=ok\\n")
+            self.assertFalse(any(path.name.startswith(".junior-tmp-") for path in Path(folder).iterdir()))
+
 if __name__ == "__main__":
     unittest.main()
