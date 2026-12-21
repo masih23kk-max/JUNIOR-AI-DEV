@@ -278,6 +278,14 @@ class WebApiHelperTests(unittest.TestCase):
             server.server_close()
             thread.join(timeout=3)
 
+    def test_configured_port_validation(self):
+        self.assertEqual(app.parse_port("8080"), 8080)
+        self.assertEqual(app.parse_port(65535), 65535)
+        for value in ("abc", "0", "-1", "65536", None):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    app.parse_port(value)
+
     def test_chat_request_fields_reject_non_string_types(self):
         for key in ("repo", "path", "branch", "provider"):
             with self.subTest(key=key):
