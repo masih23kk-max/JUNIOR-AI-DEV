@@ -563,12 +563,19 @@ class Handler(BaseHTTPRequestHandler):
                     DEVICE_FLOW["device_code"] = None
                     return self.send_json(200, {"status": "connected"})
             if self.path == "/api/file":
-                repo=data.get("repo",""); file_path=data.get("path",""); content=data.get("content",""); message=data.get("message","Junior update")
+                try:
+                    repo=request_string(data, "repo")
+                    file_path=request_string(data, "path")
+                    message=request_string(data, "message", "Junior update")
+                    branch=request_string(data, "branch") or None
+                except ValueError as e:
+                    return self.send_json(400, {"error": str(e)})
+                content=data.get("content","")
                 validate_repo_path(repo, file_path)
                 if not isinstance(content,str) or len(content)>1_000_000: return self.send_json(400,{"error":"File content invalid or too large"})
+                if not message or len(message)>200: return self.send_json(400,{"error":"Commit message must contain 1–200 characters"})
                 encoded=base64.b64encode(content.encode()).decode()
                 api_path="/repos/"+repo+"/contents/"+urllib.parse.quote(file_path,safe="/")
-                branch=data.get("branch")
                 read_path=api_path+("?"+urllib.parse.urlencode({"ref":branch}) if branch else "")
                 existing=github_request(read_path)
                 expected_sha=data.get("sha")
