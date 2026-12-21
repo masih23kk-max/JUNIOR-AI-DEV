@@ -93,9 +93,11 @@ class WebApiHelperTests(unittest.TestCase):
         fenced = '```json\n{"summary":"Added test","content":"assert True"}\n```'
         self.assertEqual(app.parse_edit_proposal(fenced), ("Added test", "assert True"))
 
-    def test_rejects_incomplete_edit_proposal(self):
+    def test_rejects_incomplete_or_extra_edit_proposal_fields(self):
         with self.assertRaises(ValueError):
             app.parse_edit_proposal('{"summary":"Only summary"}')
+        with self.assertRaises(ValueError):
+            app.parse_edit_proposal('{"summary":"Ready","content":"print(1)","extra":"unexpected"}')
 
     def test_rejects_invalid_repository_and_traversal(self):
         with self.assertRaises(ValueError):
