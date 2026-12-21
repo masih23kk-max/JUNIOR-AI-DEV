@@ -160,5 +160,18 @@ class WebApiHelperTests(unittest.TestCase):
         self.assertIsNone(app.latest_workflow_summary([]))
 
 
+    def test_rejects_non_loopback_hosts(self):
+        self.assertIsNone(app.parse_loopback_host("example.com:8080"))
+        self.assertIsNone(app.parse_loopback_host("localhost:9999"))
+        self.assertIsNone(app.parse_loopback_host("localhost"))
+        self.assertEqual(app.parse_loopback_host("127.0.0.1:8080"), ("127.0.0.1", 8080))
+
+    def test_same_origin_guard_rejects_cross_origin_and_non_http(self):
+        self.assertTrue(app.is_same_local_origin("http://localhost:8080", "localhost:8080"))
+        self.assertFalse(app.is_same_local_origin("http://127.0.0.1:8080", "localhost:8080"))
+        self.assertFalse(app.is_same_local_origin("https://localhost:8080", "localhost:8080"))
+        self.assertFalse(app.is_same_local_origin("http://localhost:9999", "localhost:8080"))
+        self.assertFalse(app.is_same_local_origin("http://evil.example", "localhost:8080"))
+
 if __name__ == "__main__":
     unittest.main()
