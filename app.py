@@ -88,6 +88,40 @@ def persist_github_token(token):
     global GH_TOKEN
     GH_TOKEN = token
 
+def parse_loopback_host(value, expected_port=PORT):
+    """Parse an HTTP Host value and accept only the app's loopback host/port."""
+    if not isinstance(value, str) or not value or any(ch in value for ch in "\r\n/@"):
+        return None
+    try:
+        parsed = urllib.parse.urlsplit("//" + value)
+        hostname = (parsed.hostname or "").lower()
+        port = parsed.port
+    except ValueError:
+        return None
+    if parsed.path or parsed.query or parsed.fragment or parsed.username or parsed.password:
+        return None
+    if hostname not in ("localhost", "127.0.0.1") or port != expected_port:
+        return None
+    return hostname, port
+
+
+def is_same_local_origin(origin, host_header, expected_port=PORT):
+    """Require browser POST origins to match the local Host and app port."""
+    if not isinstance(origin, str) or not origin or any(ch in origin for ch in "\r\n"):
+        return False
+    host = parse_loopback_host(host_header, expected_port)
+    try:
+        parsed = urllib.parse.urlsplit(origin)
+        hostname = (parsed.hostname or "").lower()
+        port = parsed.port
+    except ValueError:
+        return False
+    return bool(host and parsed.scheme == "http" and hostname == host[0]
+                and port == expected_port and parsed.path in ("", "/")
+                and not parsed.query and not parsed.fragment
+                and not parsed.username and not parsed.password)
+
+
 MAX_CONTEXT_CHARS = 60000
 
 def provider_is_configured(name, provider):
@@ -319,6 +353,14 @@ def github_request(path, method="GET", payload=None):
         return json.loads(raw) if raw else {}
 
 class Handler(BaseHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
+        super().end_headers()
+
     def send_json(self, status, data):
         body = json.dumps(data, ensure_ascii=False).encode()
         self.send_response(status); self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -330,6 +372,8 @@ class Handler(BaseHTTPRequestHandler):
         return json.loads(self.rfile.read(length) or b"{}")
 
     def do_GET(self):
+        if not parse_loopback_host(self.headers.get("Host", "")):
+            return self.send_json(403, {"error": "Only localhost requests are allowed"})
         parsed=urllib.parse.urlparse(self.path); path=parsed.path
         if path == "/api/github/device/status":
             return self.send_json(200, {"connected": bool(GH_TOKEN)})
@@ -401,6 +445,11 @@ class Handler(BaseHTTPRequestHandler):
         return self.send_json(404, {"error":"Not found"})
 
     def do_POST(self):
+        if not parse_loopback_host(self.headers.get("Host", "")):
+            return self.send_json(403, {"error": "Only localhost requests are allowed"})
+        origin = self.headers.get("Origin")
+        if origin and not is_same_local_origin(origin, self.headers.get("Host", "")):
+            return self.send_json(403, {"error": "Cross-origin POST requests are not allowed"})
         try:
             data=self.read_body()
             if self.path == "/api/github/device/start":
