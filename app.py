@@ -409,7 +409,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json(502, {"error": result.get("error_description", "Could not start GitHub device authorization")})
                 DEVICE_FLOW["device_code"] = result["device_code"]
                 DEVICE_FLOW["expires_at"] = __import__("time").time() + int(result.get("expires_in", 900))
-                DEVICE_FLOW["interval"] = max(5, int(result.get("interval", 5)))\n                save_device_flow()
+                DEVICE_FLOW["interval"] = max(5, int(result.get("interval", 5)))
+                save_device_flow()
                 return self.send_json(200, {"user_code": result["user_code"], "verification_uri": result.get("verification_uri", "https://github.com/login/device"), "interval": DEVICE_FLOW["interval"], "expires_in": int(result.get("expires_in", 900))})
             if self.path == "/api/github/device/poll":
                 device_code = data.get("device_code", "")
