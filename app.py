@@ -441,7 +441,7 @@ class Handler(BaseHTTPRequestHandler):
         return parse_json_object(self.rfile.read(length))
 
     def do_GET(self):
-        if not parse_loopback_host(self.headers.get("Host", "")):
+        if not parse_loopback_host(self.headers.get("Host", ""), self.server.server_port):
             return self.send_json(403, {"error": "Only localhost requests are allowed"})
         parsed=urllib.parse.urlparse(self.path); path=parsed.path
         if path == "/api/github/device/status":
@@ -514,10 +514,10 @@ class Handler(BaseHTTPRequestHandler):
         return self.send_json(404, {"error":"Not found"})
 
     def do_POST(self):
-        if not parse_loopback_host(self.headers.get("Host", "")):
+        if not parse_loopback_host(self.headers.get("Host", ""), self.server.server_port):
             return self.send_json(403, {"error": "Only localhost requests are allowed"})
         origin = self.headers.get("Origin")
-        if not origin or not is_same_local_origin(origin, self.headers.get("Host", "")):
+        if not origin or not is_same_local_origin(origin, self.headers.get("Host", ""), self.server.server_port):
             return self.send_json(403, {"error": "A valid same-origin browser request is required"})
         try:
             data=self.read_body()
