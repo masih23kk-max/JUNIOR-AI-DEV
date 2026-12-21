@@ -597,18 +597,23 @@ class Handler(BaseHTTPRequestHandler):
                     expected_sha=request_string(data, "sha")
                 except ValueError as e:
                     return self.send_json(400, {"error": str(e)})
-                if expected_sha:
-                    try:
-                        expected_sha = normalize_file_sha(expected_sha)
-                    except ValueError as e:
-                        return self.send_json(400, {"error": str(e)})
+                if not expected_sha:
+                    return self.send_json(400, {"error": "A file SHA from the loaded version is required to save safely"})
+                try:
+                    expected_sha = normalize_file_sha(expected_sha)
+                except ValueError as e:
+                    return self.send_json(400, {"error": str(e)})
                 encoded=base64.b64encode(content.encode()).decode()
                 api_path="/repos/"+repo+"/contents/"+urllib.parse.quote(file_path,safe="/")
                 read_path=api_path+("?"+urllib.parse.urlencode({"ref":branch}) if branch else "")
                 existing=github_request(read_path)
-                if expected_sha and expected_sha != existing.get("sha"):
+                try:
+                    current_sha = normalize_file_sha(existing.get("sha"))
+                except ValueError:
+                    return self.send_json(502, {"error": "GitHub did not return a valid file SHA"})
+                if expected_sha != current_sha:
                     return self.send_json(409,{"error":"This file changed on GitHub after it was loaded. Reload the latest version before saving."})
-                payload={"message":message,"content":encoded,"sha":expected_sha or existing["sha"]}
+                payload={"message":message,"content":encoded,"sha":existing["sha"]}
                 if branch: payload["branch"]=branch
                 result=github_request(api_path,"PUT",payload)
                 return self.send_json(200,{"success":True,"commit":result.get("commit",{}).get("html_url","")})
