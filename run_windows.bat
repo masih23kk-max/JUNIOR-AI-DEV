@@ -21,7 +21,7 @@ if not exist ".env" (
   exit /b 0
 )
 echo Starting Junior server on http://localhost:8080
-start "Junior AI Dev Server" cmd /k "cd /d "%~dp0" ^&^& python app.py"
+start "Junior AI Dev Server" cmd /k "python app.py"
 ping -n 3 127.0.0.1 >nul
 start "" "http://localhost:8080"
 echo Browser opened. Keep the server console window running.
