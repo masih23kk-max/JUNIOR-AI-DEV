@@ -243,6 +243,16 @@ class WebApiHelperTests(unittest.TestCase):
                 urllib.request.urlopen(invalid_path, timeout=3)
             self.assertEqual(invalid.exception.code, 400)
 
+            malformed_chat = urllib.request.Request(
+                base + "/api/chat",
+                data=json.dumps({"messages": [{"role": "user", "content": "hello"}], "repo": 123}).encode("utf-8"),
+                method="POST",
+                headers={"Content-Type": "application/json", "Origin": base},
+            )
+            with self.assertRaises(urllib.error.HTTPError) as malformed_chat_error:
+                urllib.request.urlopen(malformed_chat, timeout=3)
+            self.assertEqual(malformed_chat_error.exception.code, 400)
+
             malformed_save = urllib.request.Request(
                 base + "/api/file",
                 data=json.dumps({"repo": "owner/repo", "path": "README.md", "content": "x", "message": 123}).encode("utf-8"),
