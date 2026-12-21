@@ -411,7 +411,7 @@ class Handler(BaseHTTPRequestHandler):
                 DEVICE_FLOW["expires_at"] = __import__("time").time() + int(result.get("expires_in", 900))
                 DEVICE_FLOW["interval"] = max(5, int(result.get("interval", 5)))
                 save_device_flow()
-                return self.send_json(200, {"user_code": result["user_code"], "verification_uri": result.get("verification_uri", "https://github.com/login/device"), "interval": DEVICE_FLOW["interval"], "expires_in": int(result.get("expires_in", 900))})
+                return self.send_json(200, {"device_code": result["device_code"], "user_code": result["user_code"], "verification_uri": result.get("verification_uri", "https://github.com/login/device"), "interval": DEVICE_FLOW["interval"], "expires_in": int(result.get("expires_in", 900))})
             if self.path == "/api/github/device/poll":
                 device_code = data.get("device_code", "")
                 if not isinstance(device_code, str) or not device_code or device_code != DEVICE_FLOW.get("device_code"):
