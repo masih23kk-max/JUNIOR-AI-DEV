@@ -66,7 +66,7 @@ def persist_github_token(token):
             if not found: output.append(replacement); found = True
         else: output.append(line)
     if not found: output.append(replacement)
-    env_path.write_text("\\n".join(output) + "\\n", encoding="utf-8")
+    env_path.write_text("\n".join(output) + "\n", encoding="utf-8")
     os.environ["JUNIOR_GITHUB_TOKEN"] = token
     global GH_TOKEN
     GH_TOKEN = token
