@@ -268,6 +268,13 @@ class WebApiHelperTests(unittest.TestCase):
             server.server_close()
             thread.join(timeout=3)
 
+    def test_chat_request_fields_reject_non_string_types(self):
+        for key in ("repo", "path", "branch", "provider"):
+            with self.subTest(key=key):
+                with self.assertRaises(ValueError):
+                    app.request_string({key: 123}, key)
+        self.assertEqual(app.request_string({}, "provider", "auto"), "auto")
+
     def test_atomic_private_write_creates_complete_file(self):
         import tempfile
         from pathlib import Path
