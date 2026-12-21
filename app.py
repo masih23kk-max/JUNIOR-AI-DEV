@@ -35,6 +35,42 @@ load_env_file(ROOT / ".env")
 PORT = int(os.getenv("JUNIOR_PORT", "8080"))
 GH_TOKEN = os.getenv("JUNIOR_GITHUB_TOKEN", "")
 GH_API = "https://api.github.com"
+
+# GitHub App Device Flow (public Client ID; no client secret is embedded).
+GH_CLIENT_ID = "Iv23liqCOn0wxfe4VxW8"
+DEVICE_FLOW = {"device_code": None, "expires_at": 0, "interval": 5}
+
+def github_device_request(url, payload):
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(url, data=data, method="POST", headers={
+        "Accept": "application/json", "Content-Type": "application/json", "User-Agent": "Junior-AI-Dev"
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            raw = resp.read()
+    except urllib.error.HTTPError as e:
+        raw = e.read()
+        try: return json.loads(raw.decode("utf-8"))
+        except Exception: return {"error": "http_error", "error_description": "HTTP " + str(e.code)}
+    return json.loads(raw.decode("utf-8")) if raw else {}
+
+def persist_github_token(token):
+    """Update the local .env token entry; this file is git-ignored."""
+    env_path = ROOT / ".env"
+    lines = env_path.read_text(encoding="utf-8").splitlines() if env_path.is_file() else []
+    replacement = "JUNIOR_GITHUB_TOKEN=" + token
+    found = False
+    output = []
+    for line in lines:
+        if line.strip().startswith("JUNIOR_GITHUB_TOKEN="):
+            if not found: output.append(replacement); found = True
+        else: output.append(line)
+    if not found: output.append(replacement)
+    env_path.write_text("\\n".join(output) + "\\n", encoding="utf-8")
+    os.environ["JUNIOR_GITHUB_TOKEN"] = token
+    global GH_TOKEN
+    GH_TOKEN = token
+
 MAX_CONTEXT_CHARS = 60000
 
 def provider_is_configured(name, provider):
@@ -278,6 +314,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         parsed=urllib.parse.urlparse(self.path); path=parsed.path
+        if path == "/api/github/device/status":
+            return self.send_json(200, {"connected": bool(GH_TOKEN)})
         if path == "/api/status":
             states = {name: {"configured": provider_is_configured(name,p), "model": os.getenv(p["model_env"], p["default_model"])} for name,p in PROVIDERS.items()}
             return self.send_json(200, {"providers": states, "github_configured": bool(GH_TOKEN)})
@@ -348,6 +386,34 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         try:
             data=self.read_body()
+            if self.path == "/api/github/device/start":
+                result = github_device_request("https://github.com/login/device/code", {"client_id": GH_CLIENT_ID, "scope": "repo"})
+                if not result.get("device_code") or not result.get("user_code"):
+                    return self.send_json(502, {"error": result.get("error_description", "Could not start GitHub device authorization")})
+                DEVICE_FLOW["device_code"] = result["device_code"]
+                DEVICE_FLOW["expires_at"] = __import__("time").time() + int(result.get("expires_in", 900))
+                DEVICE_FLOW["interval"] = max(5, int(result.get("interval", 5)))
+                return self.send_json(200, {"user_code": result["user_code"], "verification_uri": result.get("verification_uri", "https://github.com/login/device"), "interval": DEVICE_FLOW["interval"], "expires_in": int(result.get("expires_in", 900))})
+            if self.path == "/api/github/device/poll":
+                device_code = data.get("device_code", "")
+                if not isinstance(device_code, str) or not device_code or device_code != DEVICE_FLOW.get("device_code"):
+                    return self.send_json(400, {"error": "Invalid or expired device authorization session"})
+                if __import__("time").time() > DEVICE_FLOW.get("expires_at", 0):
+                    DEVICE_FLOW["device_code"] = None
+                    return self.send_json(410, {"error": "Device authorization expired. Start again."})
+                result = github_device_request("https://github.com/login/oauth/access_token", {"client_id": GH_CLIENT_ID, "device_code": device_code, "grant_type": "urn:ietf:params:oauth:grant-type:device_code"})
+                error = result.get("error")
+                if error in ("authorization_pending", "slow_down"):
+                    if error == "slow_down": DEVICE_FLOW["interval"] += 5
+                    return self.send_json(202, {"status": "pending", "interval": DEVICE_FLOW["interval"]})
+                if error:
+                    DEVICE_FLOW["device_code"] = None
+                    return self.send_json(400, {"error": result.get("error_description", error)})
+                token = result.get("access_token")
+                if not token: return self.send_json(502, {"error": "GitHub response did not contain an access token"})
+                persist_github_token(token)
+                DEVICE_FLOW["device_code"] = None
+                return self.send_json(200, {"status": "connected"})
             if self.path == "/api/file":
                 repo=data.get("repo",""); file_path=data.get("path",""); content=data.get("content",""); message=data.get("message","Junior update")
                 validate_repo_path(repo, file_path)
