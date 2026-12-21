@@ -360,6 +360,14 @@ def latest_workflow_summary(runs):
     return {key: latest.get(key) for key in fields}
 
 
+def request_string(data, key, default=""):
+    """Read a request field as trimmed text; reject unexpected JSON types."""
+    value = data.get(key, default)
+    if not isinstance(value, str):
+        raise ValueError(key + " must be a string")
+    return value.strip()
+
+
 def format_project_profile(profile):
     """Format trusted, owner-maintained project guidance for an AI system message."""
     if not profile:
@@ -570,10 +578,13 @@ class Handler(BaseHTTPRequestHandler):
                 result=github_request(api_path,"PUT",payload)
                 return self.send_json(200,{"success":True,"commit":result.get("commit",{}).get("html_url","")})
             if self.path == "/api/edit":
-                repo=data.get("repo","").strip()
-                file_path=data.get("path","").strip()
-                instruction=data.get("instruction","").strip()
-                branch=data.get("branch","").strip() or None
+                try:
+                    repo=request_string(data, "repo")
+                    file_path=request_string(data, "path")
+                    instruction=request_string(data, "instruction")
+                    branch=request_string(data, "branch") or None
+                except ValueError as e:
+                    return self.send_json(400, {"error": str(e)})
                 if not repo or not file_path or not instruction:
                     return self.send_json(400,{"error":"Repository, file path, and edit instruction are required"})
                 if len(instruction)>5000:
