@@ -252,6 +252,17 @@ class WebApiHelperTests(unittest.TestCase):
             with self.assertRaises(urllib.error.HTTPError) as malformed:
                 urllib.request.urlopen(malformed_save, timeout=3)
             self.assertEqual(malformed.exception.code, 400)
+
+            for bad_sha in (123, "not-a-sha"):
+                invalid_sha_save = urllib.request.Request(
+                    base + "/api/file",
+                    data=json.dumps({"repo": "owner/repo", "path": "README.md", "content": "x", "message": "update", "sha": bad_sha}).encode("utf-8"),
+                    method="POST",
+                    headers={"Content-Type": "application/json", "Origin": base},
+                )
+                with self.assertRaises(urllib.error.HTTPError) as invalid_sha:
+                    urllib.request.urlopen(invalid_sha_save, timeout=3)
+                self.assertEqual(invalid_sha.exception.code, 400)
         finally:
             server.shutdown()
             server.server_close()
